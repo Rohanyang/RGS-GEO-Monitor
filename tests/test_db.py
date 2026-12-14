@@ -1,0 +1,87 @@
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+import db
+
+
+class DatabaseTests(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        db.DB_PATH = Path(self.temp_dir.name) / "test.db"
+        db.init_db()
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_project_prompt_and_observation_crud(self):
+        projects = db.list_projects()
+        self.assertEqual(len(projects), 1)
+        project_id = projects[0]["id"]
+
+        db.create_prompt(project_id, "Who makes precision dies?", "供应商筛选", "English", "高")
+        prompts = db.list_prompts(project_id)
+        self.assertEqual(len(prompts), 1)
+
+        db.create_observation({
+            "project_id": project_id,
+            "prompt_id": prompts[0]["id"],
+            "sampled_at": "2026-12-14T00:00:00+00:00",
+            "platform": "ChatGPT",
+            "model_version": "Search",
+            "prompt": "Who makes precision dies?",
+            "answer": "Example Brand https://example.com",
+            "collection_method": "人工复制平台回答",
+            "region": "US / English",
+            "batch_name": "test-batch",
+            "notes": "",
+        })
+        observations = db.list_observations(project_id)
+        self.assertEqual(len(observations), 1)
+        self.assertEqual(observations[0]["batch_name"], "test-batch")
+
+        observation_id = observations[0]["id"]
+        self.assertEqual(db.get_observation(observation_id)["platform"], "ChatGPT")
+        db.delete_observation(observation_id)
+        self.assertEqual(db.list_observations(project_id), [])
+
+    def test_migrates_original_prototype_schema(self):
+        with sqlite3.connect(db.DB_PATH) as conn:
+            conn.execute("""
+                CREATE TABLE observations (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    sampled_at TEXT NOT NULL,
+                    brand TEXT NOT NULL,
+                    aliases TEXT,
+                    competitors TEXT,
+                    platform TEXT NOT NULL,
+                    model_version TEXT,
+                    prompt TEXT NOT NULL,
+                    answer TEXT NOT NULL,
+                    collection_method TEXT NOT NULL,
+                    region TEXT,
+                    notes TEXT
+                )
+            """)
+            conn.execute("""
+                INSERT INTO observations
+                (sampled_at, brand, aliases, competitors, platform, model_version,
+                 prompt, answer, collection_method, region, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                "2026-12-13T00:00:00+00:00", "Legacy Brand", "Legacy Alias",
+                "Competitor A", "Gemini", "test-model", "prompt", "answer",
+                "manual", "US", ""
+            ))
+        db.init_db()
+        project = db.list_projects()[0]
+        self.assertEqual(project["name"], "Legacy Brand")
+        self.assertEqual(project["aliases"], "Legacy Alias")
+        observations = db.list_observations(project["id"])
+        self.assertEqual(len(observations), 1)
+        self.assertEqual(observations[0]["platform"], "Gemini")
+
+
+if __name__ == "__main__":
+    unittest.main()
