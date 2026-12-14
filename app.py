@@ -178,10 +178,9 @@ with left:
     st.caption(f"WORKSPACE  /  {project['name'].upper()}  /  {page.upper()}")
 with right:
     if st.button("＋ 录入样本", type="primary", use_container_width=True):
-        st.session_state["page"] = "AI 监测"
         st.session_state["open_capture"] = True
-        st.rerun()
-if "page" in st.session_state and st.session_state["page"] == "AI 监测" and page != "AI 监测":
+        page = "AI 监测"
+if st.session_state.pop("open_capture", False):
     page = "AI 监测"
 
 if page == "总览":
@@ -229,8 +228,6 @@ if page == "总览":
 
 elif page == "AI 监测":
     page_header("AI MONITORING", "AI 回答监测", "统一管理不同平台、不同问题和不同采样批次的回答证据。")
-    if st.session_state.pop("open_capture", False):
-        st.session_state["show_capture"] = True
     if st.button("＋ 新增回答样本", type="primary"):
         st.session_state["show_capture"] = not st.session_state.get("show_capture", False)
     if st.session_state.get("show_capture", False):
@@ -255,7 +252,7 @@ elif page == "AI 监测":
                     st.error("原始提问和回答内容为必填项。")
                 else:
                     prompt_id = None if prompt_choice == "不关联" else int(prompt_choice.split(" · ", 1)[0])
-                    timestamp = datetime.combine(sampled_at, datetime.now().time(), tzinfo=timezone.utc).isoformat(timespec="seconds")
+                    timestamp = datetime.combine(sampled_at, datetime.min.time(), tzinfo=timezone.utc).isoformat(timespec="seconds")
                     create_observation({
                         "project_id": project["id"], "prompt_id": prompt_id,
                         "sampled_at": timestamp, "platform": platform,
