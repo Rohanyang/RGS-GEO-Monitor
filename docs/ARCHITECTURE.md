@@ -1,37 +1,80 @@
-# Architecture
+# Architecture and product design
 
-## Current MVP
+## Product experience
 
-- Streamlit UI
-- SQLite local database
-- Manual answer capture / authorized API result import by a human operator
-- Rule-based brand and competitor matching
-- URL and domain extraction
-- CSV export
+The application is organized around a GEO analyst's daily workflow:
 
-The current app does not make requests to AI platforms and does not claim automated coverage.
+1. **Overview** — assess the selected project's sample-based visibility at a glance.
+2. **AI Monitoring** — capture and inspect verbatim AI answers with sampling provenance.
+3. **Prompt Library** — curate repeatable questions by search intent, language, and priority.
+4. **Competitive Intelligence** — compare brand and competitor mentions within the same sample set.
+5. **Source Intelligence** — inspect URLs and domains cited in recorded answers.
+6. **Report Center** — export source observations as CSV and JSON.
+7. **Workspace Settings** — manage brand identity, aliases, and competitor entities.
 
-## Observation record
+The interface uses a persistent workspace selector, global date/platform filters, a left navigation rail, clear empty states, and a consistent metric vocabulary.
 
-Each observation stores:
+## Current technical architecture
 
-- sampled_at (UTC timestamp)
-- brand and aliases at capture time
-- competitors at capture time
+- Streamlit: UI and request/workflow orchestration.
+- SQLite: local persistence.
+- `db.py`: project, prompt, and observation data access plus a migration path from the initial prototype.
+- Pandas: sample aggregation and exports.
+
+## Data model
+
+### projects
+Brand/workspace configuration: name, website, aliases, competitors, description.
+
+### prompts
+Reusable questions: project, question, intent category, language, priority, active status.
+
+### observations
+Immutable-style evidence records: project, optional prompt relation, sample timestamp, platform, model/search mode, original prompt, full answer, collection method, region/language, batch label, notes.
+
+The initial prototype stored brand configuration on each observation. The migration creates a workspace from the first legacy record where possible and attaches old records to it. New writes remain compatible with the legacy table shape.
+
+## Metric definitions
+
+- Brand mention rate = matching observations / all observations in the current filtered sample.
+- Competitor coverage = observations containing a configured competitor string / all observations in the current filtered sample.
+- Citation URL count = number of URL strings extracted from saved answers.
+- Citation domains = unique hostnames extracted from those URLs.
+
+These are sample-derived measurements, not platform-wide share of voice or proof of ranking/citation causality. Matching is literal and requires human review for ambiguous entities.
+
+## Collection provenance
+
+Every observation should preserve:
+- exact prompt and answer text
 - platform and model/search mode
-- original prompt and answer
-- collection method
-- region/language context
-- operator notes
+- timestamp
+- region and language
+- collection method (manual, official API, or authorized provider)
+- batch identifier and operator notes
 
-## Future provider adapter contract
+The current MVP does not make outbound requests to AI platforms. An official API result must not be presented as a consumer-facing AI search result unless that difference is explicit.
 
-A future adapter should return a normalized observation without hiding provenance:
+## Production SaaS evolution
+
+A production multi-tenant service should separate the UI, API, workers, and persistence:
+
+- Frontend: Next.js + TypeScript + Tailwind + accessible component system.
+- API: FastAPI + Pydantic, with versioned REST endpoints.
+- Database: PostgreSQL; pgvector only when semantic matching is implemented and evaluated.
+- Jobs: Redis + Celery/Dramatiq for scheduled sampling and report generation.
+- Object storage: S3-compatible storage for raw evidence and generated reports.
+- Auth: managed OIDC or a vetted auth provider, organization/project roles, audit log.
+- Observability: structured logs, error tracking, job retry/dead-letter handling.
+
+### Provider adapter contract
+
+A provider adapter should return a normalized record without losing provenance:
 
 ```python
 {
     "platform": "provider-name",
-    "model_version": "exact-model-or-mode",
+    "model_version": "exact-model-or-search-mode",
     "prompt": "original prompt",
     "answer": "verbatim answer",
     "sampled_at": "ISO-8601 timestamp",
@@ -43,10 +86,11 @@ A future adapter should return a normalized observation without hiding provenanc
 
 Adapters must use official APIs or explicitly authorized collection methods. Do not bypass authentication, access controls, rate limits, or platform terms.
 
-## Planned milestones
+## Next milestones
 
-1. Improve alias matching and manual review of false positives.
-2. Add prompt sets, repeatable sampling batches, and filters.
-3. Add source URL normalization and citation review.
-4. Add provider adapters where official or authorized access exists.
-5. Add scheduled jobs, user accounts, and multi-project tenancy only after data quality and legal constraints are established.
+1. Add a review workflow for false-positive/false-negative entity matches.
+2. Add repeatable sampling batches and prompt/platform comparison views.
+3. Add source normalization, source type classification, and evidence snapshots.
+4. Add official/authorized provider adapters with clear result-type labels.
+5. Move persistence to PostgreSQL and introduce auth/tenancy before public hosted deployment.
+6. Add scheduled jobs, alerts, PDF reports, and audit logging.
