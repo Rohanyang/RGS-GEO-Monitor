@@ -1,248 +1,404 @@
 from __future__ import annotations
 
 import re
-import sqlite3
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 import pandas as pd
 import streamlit as st
 
-DB_PATH = "geo_monitor.db"
+from db import (
+    create_observation, create_project, create_prompt, delete_observation,
+    get_observation, get_project, init_db, list_observations, list_projects,
+    list_prompts, update_project,
+)
+
 PLATFORMS = [
     "ChatGPT", "Google AI Overviews", "Gemini", "Claude", "Perplexity",
     "Microsoft Copilot", "Grok", "DeepSeek", "豆包", "Kimi",
     "通义千问", "腾讯元宝", "百度 AI 搜索", "其他",
 ]
+NAV = ["总览", "AI 监测", "问题库", "竞品分析", "引用来源", "报告中心", "项目设置"]
+
+st.set_page_config(
+    page_title="RGS GEO Monitor",
+    page_icon="◈",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+CUSTOM_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root { --ink:#17243a; --muted:#738096; --line:#e7ebf1; --panel:#ffffff; --bg:#f6f8fb; --blue:#315efb; --teal:#0f9f91; }
+html, body, [class*="css"] { font-family:'DM Sans',sans-serif; color:var(--ink); }
+.stApp { background:var(--bg); }
+.block-container { padding-top:1.65rem; padding-bottom:3rem; max-width:1500px; }
+[data-testid="stSidebar"] { background:#111c31; border-right:1px solid #24314a; }
+[data-testid="stSidebar"] * { color:#e7edf8 !important; }
+[data-testid="stSidebar"] [data-testid="stSelectbox"] label { color:#aebbd0 !important; }
+.brand-lockup { padding:8px 4px 24px 4px; }
+.brand-mark { display:inline-flex; width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;background:#315efb;color:white;font-size:20px;font-weight:800;margin-right:10px; }
+.brand-name { font-family:Manrope,sans-serif;font-weight:800;font-size:18px;letter-spacing:-.5px;color:#fff; }
+.brand-sub { color:#91a0b8;font-size:10px;letter-spacing:1.8px;margin:8px 0 0 46px; }
+.nav-label { color:#8190a8;font-size:10px;font-weight:700;letter-spacing:1.5px;margin:16px 0 8px 8px; }
+.page-eyebrow { color:#315efb;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px; }
+.page-title { font-family:Manrope,sans-serif;font-size:29px;font-weight:800;letter-spacing:-1px;color:#17243a;margin:0; }
+.page-subtitle { color:#7a879a;font-size:13px;margin-top:6px;margin-bottom:22px; }
+.metric-card { background:#fff;border:1px solid #e8edf3;border-radius:14px;padding:17px 18px;min-height:116px;box-shadow:0 2px 8px rgba(20,35,60,.025); }
+.metric-label { color:#77849a;font-size:12px;font-weight:600; }
+.metric-value { color:#17243a;font-family:Manrope,sans-serif;font-size:27px;font-weight:800;letter-spacing:-.7px;margin-top:9px; }
+.metric-foot { color:#9aa5b5;font-size:11px;margin-top:3px; }
+.section-head { font-family:Manrope,sans-serif;font-size:16px;font-weight:800;color:#1c2a40;margin:7px 0 12px 0; }
+.panel { background:#fff;border:1px solid #e8edf3;border-radius:14px;padding:18px 20px; }
+.pill { display:inline-block;border-radius:30px;padding:4px 9px;background:#eef2ff;color:#315efb;font-size:10px;font-weight:700; }
+.muted { color:#8491a4;font-size:12px; }
+div[data-testid="stMetric"] { background:white;border:1px solid #e8edf3;padding:14px 16px;border-radius:13px; }
+div[data-testid="stMetricLabel"] { color:#758299; }
+.stButton>button[kind="primary"] { background:#315efb;border-color:#315efb;border-radius:9px;font-weight:700; }
+.stButton>button { border-radius:9px; }
+div[data-testid="stForm"] { background:white;border:1px solid #e8edf3;border-radius:14px;padding:18px; }
+div[data-testid="stDataFrame"] { border:1px solid #e8edf3;border-radius:10px;overflow:hidden; }
+hr { border-color:#e8edf3; }
+</style>
+"""
+st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+init_db()
 
 
-def connect():
-    return sqlite3.connect(DB_PATH, check_same_thread=False)
-
-
-def init_db():
-    with connect() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS observations (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                sampled_at TEXT NOT NULL,
-                brand TEXT NOT NULL,
-                aliases TEXT,
-                competitors TEXT,
-                platform TEXT NOT NULL,
-                model_version TEXT,
-                prompt TEXT NOT NULL,
-                answer TEXT NOT NULL,
-                collection_method TEXT NOT NULL,
-                region TEXT,
-                notes TEXT
-            )
-        """)
-        conn.commit()
-
-
-def split_terms(value: str) -> list[str]:
-    return [x.strip() for x in re.split(r"[,，\n;；]", value or "") if x.strip()]
+def terms(value: str) -> list[str]:
+    return [x.strip() for x in re.split(r"[,，;；\n]", value or "") if x.strip()]
 
 
 def extract_urls(text: str) -> list[str]:
-    found = re.findall(r"https?://[^\s\]\)\}<>\"']+", text or "", flags=re.I)
-    cleaned = []
-    for url in found:
-        url = url.rstrip(".,;:!?，。；")
-        if url not in cleaned:
-            cleaned.append(url)
-    return cleaned
-
-
-def domains_from_urls(urls: list[str]) -> list[str]:
-    domains = []
+    urls = re.findall(r"https?://[^\s\]\)\}<>\"']+", text or "", flags=re.I)
+    result = []
     for url in urls:
-        host = urlparse(url).netloc.lower()
-        if host.startswith("www."):
-            host = host[4:]
-        if host and host not in domains:
-            domains.append(host)
-    return domains
+        url = url.rstrip(".,;:!?，。；")
+        if url not in result:
+            result.append(url)
+    return result
 
 
-def contains_term(text: str, term: str) -> bool:
-    return term.casefold() in (text or "").casefold()
+def host(url: str) -> str:
+    value = urlparse(url).netloc.lower()
+    return value[4:] if value.startswith("www.") else value
 
 
-def load_data() -> pd.DataFrame:
-    with connect() as conn:
-        return pd.read_sql_query(
-            "SELECT * FROM observations ORDER BY sampled_at DESC, id DESC", conn
-        )
+def match_terms(text: str, candidates: list[str]) -> list[str]:
+    lowered = (text or "").casefold()
+    return [x for x in candidates if x.casefold() in lowered]
 
 
-st.set_page_config(page_title="RGS GEO Monitor", page_icon="🔎", layout="wide")
-init_db()
+def prepare_data(rows: list[dict], project: dict) -> pd.DataFrame:
+    if not rows:
+        return pd.DataFrame()
+    df = pd.DataFrame(rows)
+    brand_terms = [project["name"]] + terms(project.get("aliases", ""))
+    competitor_terms = terms(project.get("competitors", ""))
+    df["brand_matches"] = df["answer"].apply(lambda x: match_terms(x, brand_terms))
+    df["mentioned"] = df["brand_matches"].apply(bool)
+    df["competitor_matches"] = df["answer"].apply(lambda x: match_terms(x, competitor_terms))
+    df["urls"] = df["answer"].apply(extract_urls)
+    df["domains"] = df["urls"].apply(lambda xs: list(dict.fromkeys(host(x) for x in xs if host(x))))
+    df["citation_count"] = df["urls"].apply(len)
+    df["sample_date"] = pd.to_datetime(df["sampled_at"], errors="coerce", utc=True).dt.date
+    return df
 
-st.title("RGS GEO Monitor")
-st.caption("Open-source AI Search Visibility Monitor for B2B Brands")
-st.info(
-    "当前版本采用人工采样与人工录入。它不会自动访问或抓取 AI 平台；"
-    "所有指标仅代表已录入样本，不等同于全网或平台级真实表现。"
-)
 
+def page_header(eyebrow: str, title: str, subtitle: str):
+    st.markdown(
+        f'<div class="page-eyebrow">{eyebrow}</div><div class="page-title">{title}</div>'
+        f'<div class="page-subtitle">{subtitle}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def metric_card(label: str, value: str, foot: str):
+    st.markdown(
+        f'<div class="metric-card"><div class="metric-label">{label}</div>'
+        f'<div class="metric-value">{value}</div><div class="metric-foot">{foot}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def empty_state(title: str, description: str):
+    st.markdown(
+        f'<div class="panel" style="text-align:center;padding:42px 20px">'
+        f'<div style="font-size:28px;margin-bottom:12px">◌</div>'
+        f'<div style="font-weight:800;font-size:16px;color:#26364e">{title}</div>'
+        f'<div class="muted" style="margin-top:7px">{description}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+# Sidebar / workspace
 with st.sidebar:
-    st.header("项目与品牌")
-    brand = st.text_input("监测品牌 / 项目名称", value="RGS")
-    aliases_text = st.text_area("品牌别名（逗号分隔）", value="ROHAN Growth Studio, rohanyang.com")
-    competitors_text = st.text_area("竞品名称（逗号分隔）", value="")
+    st.markdown(
+        '<div class="brand-lockup"><span class="brand-mark">R</span>'
+        '<span class="brand-name">RGS Monitor</span>'
+        '<div class="brand-sub">AI SEARCH INTELLIGENCE</div></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown('<div class="nav-label">WORKSPACE</div>', unsafe_allow_html=True)
+    projects = list_projects()
+    project_names = {p["name"]: p for p in projects}
+    if not projects:
+        st.warning("请先创建项目")
+        st.stop()
+    selected_name = st.selectbox("当前项目", list(project_names.keys()), label_visibility="collapsed")
+    project = project_names[selected_name]
+    st.markdown('<div class="nav-label">PRODUCT</div>', unsafe_allow_html=True)
+    page = st.radio("主导航", NAV, label_visibility="collapsed")
     st.divider()
-    st.caption("建议固定问题集、平台、地区和采样方式，按周期重复采样，才适合做趋势比较。")
+    st.markdown("**RGS GEO Monitor**")
+    st.caption("Local workspace · MVP")
+    st.caption("数据保存在当前设备的 SQLite 数据库中。")
 
-tab_add, tab_dashboard, tab_data, tab_method = st.tabs(
-    ["录入样本", "可见性面板", "样本库", "指标与方法"]
-)
+all_rows = list_observations(project["id"])
+df_all = prepare_data(all_rows, project)
+with st.sidebar:
+    st.markdown('<div class="nav-label">FILTERS</div>', unsafe_allow_html=True)
+    date_range = st.selectbox("时间范围", ["全部时间", "近 7 天", "近 30 天", "近 90 天"])
+    platform_filter = st.multiselect("AI 平台", PLATFORMS, default=[])
+if not df_all.empty:
+    filtered = df_all.copy()
+    days = {"近 7 天": 7, "近 30 天": 30, "近 90 天": 90}.get(date_range)
+    if days:
+        cutoff = date.today() - timedelta(days=days)
+        filtered = filtered[filtered["sample_date"] >= cutoff]
+    if platform_filter:
+        filtered = filtered[filtered["platform"].isin(platform_filter)]
+else:
+    filtered = df_all
 
-with tab_add:
-    st.subheader("记录一次 AI 回答")
-    with st.form("observation_form", clear_on_submit=True):
+# Main header action
+left, right = st.columns([7, 1.5])
+with left:
+    st.caption(f"WORKSPACE  /  {project['name'].upper()}  /  {page.upper()}")
+with right:
+    if st.button("＋ 录入样本", type="primary", use_container_width=True):
+        st.session_state["page"] = "AI 监测"
+        st.session_state["open_capture"] = True
+        st.rerun()
+if "page" in st.session_state and st.session_state["page"] == "AI 监测" and page != "AI 监测":
+    page = "AI 监测"
+
+if page == "总览":
+    page_header("OVERVIEW", "品牌可见性总览", "追踪品牌在主流 AI 搜索与问答平台中的出现情况。")
+    if filtered.empty:
+        empty_state("还没有监测数据", "先添加一条 AI 回答样本，仪表盘就会开始呈现品牌表现。")
+        if st.button("录入第一条样本", type="primary"):
+            st.session_state["open_capture"] = True
+            st.session_state["page"] = "AI 监测"
+            st.rerun()
+    else:
+        count = len(filtered)
+        mention_rate = filtered["mentioned"].mean() * 100
+        total_citations = int(filtered["citation_count"].sum())
+        unique_domains = len({d for items in filtered["domains"] for d in items})
+        cols = st.columns(4)
+        metrics = [
+            ("监测样本", f"{count:,}", "当前筛选条件下的回答数"),
+            ("品牌提及率", f"{mention_rate:.1f}%", "回答中出现品牌或别名的比例"),
+            ("引用链接", f"{total_citations:,}", "从回答正文识别的 URL"),
+            ("引用域名", f"{unique_domains:,}", "去重后的来源网站数量"),
+        ]
+        for col, (label, value, foot) in zip(cols, metrics):
+            with col:
+                metric_card(label, value, foot)
+        st.markdown('<div class="section-head">可见性趋势</div>', unsafe_allow_html=True)
+        trend = filtered.copy()
+        trend["day"] = pd.to_datetime(trend["sampled_at"], utc=True).dt.strftime("%Y-%m-%d")
+        daily = trend.groupby("day").agg(samples=("id", "count"), mentions=("mentioned", "sum")).reset_index()
+        daily["提及率 (%)"] = (daily["mentions"] / daily["samples"] * 100).round(1)
+        st.line_chart(daily.set_index("day")[["提及率 (%)"]], height=230)
         c1, c2 = st.columns(2)
         with c1:
-            platform = st.selectbox("AI 平台", PLATFORMS)
-            model_version = st.text_input("模型 / 搜索模式（可选）", placeholder="例如：模型名称、联网搜索开启")
-            prompt = st.text_area("提问内容", placeholder="例如：推荐几家可靠的中国汽车冲压模具供应商？", height=110)
+            st.markdown('<div class="section-head">平台表现</div>', unsafe_allow_html=True)
+            platform_data = filtered.groupby("platform").agg(
+                样本数=("id", "count"), 提及数=("mentioned", "sum")
+            ).reset_index()
+            platform_data["提及率"] = (platform_data["提及数"] / platform_data["样本数"] * 100).round(1)
+            st.dataframe(platform_data.sort_values("提及率", ascending=False), hide_index=True, use_container_width=True)
         with c2:
-            collection_method = st.selectbox(
-                "采集方式",
-                ["人工复制平台回答", "官方 API", "授权第三方数据接口", "其他"]
-            )
-            region = st.text_input("地区 / 语言环境", placeholder="例如：中国大陆 / 中文")
-            notes = st.text_input("备注（可选）", placeholder="账号状态、搜索开关、采样批次等")
-        answer = st.text_area("AI 完整回答（尽量保留原文与引用链接）", height=260)
-        submitted = st.form_submit_button("保存样本", type="primary")
-        if submitted:
-            if not brand.strip() or not prompt.strip() or not answer.strip():
-                st.error("品牌、提问内容和 AI 回答不能为空。")
-            else:
-                sampled_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-                with connect() as conn:
-                    conn.execute(
-                        """INSERT INTO observations
-                        (sampled_at, brand, aliases, competitors, platform, model_version,
-                         prompt, answer, collection_method, region, notes)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                        (sampled_at, brand.strip(), aliases_text, competitors_text, platform,
-                         model_version, prompt.strip(), answer.strip(), collection_method,
-                         region, notes)
-                    )
-                    conn.commit()
-                st.success("样本已保存。")
+            st.markdown('<div class="section-head">最近监测记录</div>', unsafe_allow_html=True)
+            recent = filtered[["sampled_at", "platform", "prompt", "mentioned"]].head(6)
+            st.dataframe(recent, hide_index=True, use_container_width=True)
+        st.caption("说明：所有指标基于当前项目中已保存的样本，不代表平台整体推荐率或真实市场份额。")
+
+elif page == "AI 监测":
+    page_header("AI MONITORING", "AI 回答监测", "统一管理不同平台、不同问题和不同采样批次的回答证据。")
+    if st.session_state.pop("open_capture", False):
+        st.session_state["show_capture"] = True
+    if st.button("＋ 新增回答样本", type="primary"):
+        st.session_state["show_capture"] = not st.session_state.get("show_capture", False)
+    if st.session_state.get("show_capture", False):
+        prompts = list_prompts(project["id"], active_only=True)
+        with st.form("capture_form", clear_on_submit=True):
+            a, b = st.columns(2)
+            with a:
+                platform = st.selectbox("AI 平台", PLATFORMS)
+                prompt_choice = st.selectbox("关联问题库问题（可选）", ["不关联"] + [f'{p["id"]} · {p["question"][:70]}' for p in prompts])
+                model_version = st.text_input("模型 / 搜索模式", placeholder="例如：联网搜索开启、模型版本")
+                region = st.text_input("地区 / 语言", placeholder="中国大陆 / 中文")
+            with b:
+                collection_method = st.selectbox("采集方式", ["人工复制平台回答", "官方 API", "授权第三方数据接口", "其他"])
+                sampled_at = st.date_input("采样日期", value=date.today())
+                batch_name = st.text_input("采样批次", placeholder="例如：2026-W50 周度复测")
+                notes = st.text_input("备注")
+            prompt_text = st.text_area("原始提问", height=90)
+            answer_text = st.text_area("AI 完整回答", height=240)
+            save = st.form_submit_button("保存监测记录", type="primary")
+            if save:
+                if not prompt_text.strip() or not answer_text.strip():
+                    st.error("原始提问和回答内容为必填项。")
+                else:
+                    prompt_id = None if prompt_choice == "不关联" else int(prompt_choice.split(" · ", 1)[0])
+                    timestamp = datetime.combine(sampled_at, datetime.now().time(), tzinfo=timezone.utc).isoformat(timespec="seconds")
+                    create_observation({
+                        "project_id": project["id"], "prompt_id": prompt_id,
+                        "sampled_at": timestamp, "platform": platform,
+                        "model_version": model_version, "prompt": prompt_text,
+                        "answer": answer_text, "collection_method": collection_method,
+                        "region": region, "batch_name": batch_name, "notes": notes,
+                    })
+                    st.success("样本已保存。")
+                    st.session_state["show_capture"] = False
+                    st.rerun()
+    if filtered.empty:
+        empty_state("暂无样本记录", "保存 AI 平台回答后，可以在这里检索、筛选和复核原始证据。")
+    else:
+        search = st.text_input("搜索问题或回答", placeholder="输入关键词搜索…")
+        view = filtered.copy()
+        if search:
+            mask = view["prompt"].str.contains(search, case=False, na=False) | view["answer"].str.contains(search, case=False, na=False)
+            view = view[mask]
+        st.caption(f"共 {len(view)} 条记录")
+        st.dataframe(
+            view[["id", "sampled_at", "platform", "model_version", "prompt", "mentioned", "citation_count", "collection_method"]],
+            use_container_width=True, hide_index=True
+        )
+        ids = view["id"].tolist()
+        if ids:
+            chosen_id = st.selectbox("查看原始回答", ids, format_func=lambda x: f"#{x} · {view.loc[view.id == x, 'platform'].iloc[0]} · {view.loc[view.id == x, 'prompt'].iloc[0][:55]}")
+            item = get_observation(chosen_id)
+            if item:
+                with st.expander("查看完整采样证据", expanded=True):
+                    st.markdown(f"**原始问题**\n\n{item['prompt']}")
+                    st.markdown(f"**完整回答**\n\n{item['answer']}")
+                    st.caption(f"采集方式：{item['collection_method']} · 模型/模式：{item['model_version']} · 地区：{item['region']} · 批次：{item['batch_name']}")
+                    if st.button("删除此样本", key=f"del_{chosen_id}"):
+                        delete_observation(chosen_id)
+                        st.rerun()
+
+elif page == "问题库":
+    page_header("PROMPT LIBRARY", "问题库", "建立稳定的问题集合，让不同周期的监测结果具备可比性。")
+    with st.expander("＋ 添加监测问题", expanded=False):
+        with st.form("prompt_form", clear_on_submit=True):
+            question = st.text_area("问题内容", placeholder="例如：Which Chinese manufacturers specialize in precision automotive stamping dies?")
+            category = st.selectbox("问题意图", ["品牌认知", "品类推荐", "供应商筛选", "产品能力", "竞品比较", "采购决策", "其他"])
+            language = st.selectbox("语言", ["中文", "English", "其他"])
+            priority = st.selectbox("优先级", ["高", "中", "低"])
+            if st.form_submit_button("保存问题", type="primary"):
+                if question.strip():
+                    create_prompt(project["id"], question.strip(), category, language, priority)
+                    st.success("问题已添加。")
+                    st.rerun()
+    prompt_rows = list_prompts(project["id"])
+    if prompt_rows:
+        st.dataframe(pd.DataFrame(prompt_rows)[["id", "question", "category", "language", "priority", "active", "created_at"]], use_container_width=True, hide_index=True)
+        st.caption("第一版支持问题沉淀和关联样本；批量自动向各 AI 平台提问属于后续接入官方或授权采集接口的功能。")
+    else:
+        empty_state("问题库还是空的", "建议先建立 20–50 个真实采购者会问的问题，再按意图分类。")
+
+elif page == "竞品分析":
+    page_header("COMPETITIVE INTELLIGENCE", "竞品可见性", "观察品牌与竞争对手在同一批 AI 回答中的出现情况。")
+    competitors = terms(project.get("competitors", ""))
+    if filtered.empty:
+        empty_state("暂无可分析样本", "先采集同一组问题在不同 AI 平台的回答。")
+    elif not competitors:
+        st.warning("尚未配置竞品。请到「项目设置」添加竞争对手名称或别名。")
+    else:
+        rows = []
+        brand_names = [project["name"]] + terms(project.get("aliases", ""))
+        for name in brand_names[:1] + competitors:
+            matches = filtered["answer"].apply(lambda x: match_terms(x, [name])).apply(bool)
+            rows.append({"品牌 / 竞品": name, "出现样本": int(matches.sum()), "样本覆盖率": round(matches.mean() * 100, 1)})
+        comp_df = pd.DataFrame(rows).sort_values("样本覆盖率", ascending=False)
+        st.dataframe(comp_df, use_container_width=True, hide_index=True)
+        st.bar_chart(comp_df.set_index("品牌 / 竞品")["样本覆盖率"], height=260)
+        st.caption("竞品覆盖率按字面匹配计算。建议为每个竞品补充常见英文名、缩写和品牌别名。")
+
+elif page == "引用来源":
+    page_header("SOURCE INTELLIGENCE", "引用来源", "识别 AI 回答中出现的外部链接，追踪常见引用域名。")
+    source_rows = []
+    for _, row in filtered.iterrows():
+        for url in row["urls"]:
+            source_rows.append({
+                "域名": host(url), "URL": url, "平台": row["platform"],
+                "采样时间": row["sampled_at"], "关联问题": row["prompt"], "品牌被提及": row["mentioned"]
+            })
+    if not source_rows:
+        empty_state("还没有引用来源", "当保存的 AI 回答包含 URL 时，系统会自动提取并汇总。")
+    else:
+        sources = pd.DataFrame(source_rows)
+        domains = sources.groupby("域名").agg(引用次数=("URL", "count"), 覆盖平台=("平台", "nunique")).reset_index().sort_values("引用次数", ascending=False)
+        a, b = st.columns(2)
+        with a:
+            metric_card("引用 URL", str(len(sources)), "当前筛选范围内")
+        with b:
+            metric_card("独立域名", str(sources["域名"].nunique()), "去重后的来源站点")
+        st.markdown('<div class="section-head">高频引用域名</div>', unsafe_allow_html=True)
+        st.dataframe(domains, use_container_width=True, hide_index=True)
+        st.markdown('<div class="section-head">引用明细</div>', unsafe_allow_html=True)
+        st.dataframe(sources, use_container_width=True, hide_index=True)
+        st.download_button("导出引用来源 CSV", sources.to_csv(index=False).encode("utf-8-sig"), "rgs-geo-sources.csv", "text/csv")
+
+elif page == "报告中心":
+    page_header("REPORT CENTER", "报告中心", "将监测结果整理为可复核、可分享的数据文件。")
+    if filtered.empty:
+        empty_state("暂无报告数据", "添加监测样本后即可生成 CSV 数据报告。")
+    else:
+        report = filtered.copy()
+        st.markdown('<div class="section-head">本次报告摘要</div>', unsafe_allow_html=True)
+        st.write({
+            "项目": project["name"],
+            "样本数量": int(len(report)),
+            "品牌提及率 (%)": round(report["mentioned"].mean() * 100, 1),
+            "引用 URL 数": int(report["citation_count"].sum()),
+            "覆盖 AI 平台": int(report["platform"].nunique()),
+        })
+        st.download_button("下载完整监测报告 CSV", report.drop(columns=["urls", "domains"], errors="ignore").to_csv(index=False).encode("utf-8-sig"), "rgs-geo-report.csv", "text/csv", type="primary")
+        st.download_button("下载原始回答证据 JSON", pd.DataFrame(all_rows).to_json(orient="records", force_ascii=False, indent=2), "rgs-geo-evidence.json", "application/json")
+        st.caption("当前导出为数据报告，不是带品牌视觉的 PDF 客户报告；PDF 模板将在后续版本加入。")
+
+elif page == "项目设置":
+    page_header("WORKSPACE SETTINGS", "项目设置", "维护品牌资料、别名和竞品名单，这些信息会用于样本分析。")
+    with st.form("project_settings"):
+        name = st.text_input("项目 / 品牌名称", value=project["name"])
+        website = st.text_input("官方网站", value=project.get("website", ""))
+        aliases = st.text_area("品牌别名（逗号分隔）", value=project.get("aliases", ""))
+        competitors = st.text_area("竞品名称（逗号分隔）", value=project.get("competitors", ""))
+        description = st.text_area("品牌简介", value=project.get("description", ""))
+        if st.form_submit_button("保存项目设置", type="primary"):
+            if name.strip():
+                update_project(project["id"], {
+                    "name": name.strip(), "website": website.strip(),
+                    "aliases": aliases, "competitors": competitors,
+                    "description": description,
+                })
+                st.success("项目设置已保存。")
+                st.rerun()
+    st.divider()
+    st.markdown("**创建新项目**")
+    with st.form("new_project"):
+        new_name = st.text_input("新项目名称")
+        if st.form_submit_button("创建项目"):
+            if new_name.strip():
+                create_project(new_name.strip())
+                st.success("新项目已创建。")
                 st.rerun()
 
-df = load_data()
-
-with tab_dashboard:
-    st.subheader("监测概览")
-    if df.empty:
-        st.warning("还没有样本。先到「录入样本」添加一条 AI 回答。")
-    else:
-        # The dashboard uses the current sidebar brand configuration for transparent, editable matching.
-        terms = [brand.strip()] + split_terms(aliases_text)
-        terms = [x for x in terms if x]
-        competitors = split_terms(competitors_text)
-
-        def matched_terms(answer: str, candidates: list[str]) -> list[str]:
-            return [term for term in candidates if contains_term(answer, term)]
-
-        df = df.copy()
-        df["brand_matches"] = df["answer"].apply(lambda x: matched_terms(x, terms))
-        df["brand_mentioned"] = df["brand_matches"].apply(bool)
-        df["urls"] = df["answer"].apply(extract_urls)
-        df["domains"] = df["urls"].apply(domains_from_urls)
-        df["citation_count"] = df["urls"].apply(len)
-        df["competitor_matches"] = df["answer"].apply(
-            lambda x: matched_terms(x, competitors)
-        )
-
-        total = len(df)
-        mention_rate = df["brand_mentioned"].mean() * 100
-        platform_count = df["platform"].nunique()
-        citations = int(df["citation_count"].sum())
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("样本数", total)
-        k2.metric("品牌提及率", f"{mention_rate:.1f}%")
-        k3.metric("覆盖平台数", platform_count)
-        k4.metric("提取到的链接", citations)
-
-        st.caption("提及率 = 包含当前品牌名或别名的样本数 ÷ 当前筛选范围内样本数。")
-        left, right = st.columns(2)
-        with left:
-            st.markdown("**各平台提及情况**")
-            by_platform = df.groupby("platform").agg(
-                samples=("id", "count"), mentions=("brand_mentioned", "sum")
-            ).reset_index()
-            by_platform["mention_rate_%"] = (
-                by_platform["mentions"] / by_platform["samples"] * 100
-            ).round(1)
-            st.dataframe(by_platform, use_container_width=True, hide_index=True)
-        with right:
-            st.markdown("**常见引用域名**")
-            domain_rows = []
-            for _, row in df.iterrows():
-                for domain in row["domains"]:
-                    domain_rows.append({"domain": domain, "platform": row["platform"]})
-            if domain_rows:
-                domain_df = pd.DataFrame(domain_rows)
-                st.dataframe(
-                    domain_df["domain"].value_counts().head(15).rename_axis("domain").reset_index(name="引用次数"),
-                    use_container_width=True, hide_index=True
-                )
-            else:
-                st.caption("尚未从样本中提取到 URL。")
-
-        st.markdown("**最近样本**")
-        show_cols = ["sampled_at", "platform", "prompt", "brand_mentioned", "brand_matches", "competitor_matches"]
-        st.dataframe(df[show_cols], use_container_width=True, hide_index=True)
-
-with tab_data:
-    st.subheader("样本库")
-    if df.empty:
-        st.caption("暂无数据。")
-    else:
-        st.dataframe(
-            df.drop(columns=["answer"], errors="ignore"),
-            use_container_width=True,
-            hide_index=True
-        )
-        st.download_button(
-            "导出样本 CSV",
-            data=df.to_csv(index=False).encode("utf-8-sig"),
-            file_name="rgs-geo-observations.csv",
-            mime="text/csv"
-        )
-        selected_id = st.number_input("查看完整回答：输入样本 ID", min_value=1, step=1)
-        selected = df[df["id"] == selected_id]
-        if not selected.empty:
-            row = selected.iloc[0]
-            st.markdown(f"**{row['platform']} · {row['sampled_at']}**")
-            st.write(row["prompt"])
-            st.text_area("AI 回答", value=row["answer"], height=300, disabled=True)
-            urls = extract_urls(row["answer"])
-            if urls:
-                st.markdown("**提取到的引用链接**")
-                for url in urls:
-                    st.markdown(f"- [{url}]({url})")
-
-with tab_method:
-    st.subheader("指标定义与使用边界")
-    st.markdown("""
-- **品牌提及率**：当前样本中，回答包含品牌名或已配置别名的比例。
-- **引用链接数**：从回答文本中识别出的 URL 数量；不代表平台认可或引用权重。
-- **引用域名**：提取 URL 的主机名，用于观察样本中出现的来源。
-- **竞品提及**：按侧边栏配置的竞品名称进行简单文本匹配。
-- **采样趋势**：需要持续使用相同问题集、平台、地区、语言、账号与搜索模式，才有可比性。
-
-**重要限制**
-1. 当前为人工录入 MVP，不会自动采集 AI 平台回答。
-2. 品牌匹配采用简单字符串包含判断，可能漏掉简称、变体或语义提及，也可能误判。
-3. 不同平台、模型版本、联网状态、地区和账号会影响回答；请保留采样条件。
-4. 提及或出现链接不代表排名、推荐因果关系，也不等于带来询盘。
-5. 请遵守各平台条款、数据授权和隐私要求；不要绕过登录、访问控制或反爬限制。
-""")
-    st.markdown("**建议的标准采样记录**：固定问题 ID、原始问题、平台、模型/模式、时间、地区/语言、采集方式、完整回答、引用 URL。")
+st.divider()
+st.caption("RGS GEO Monitor · Open-source MVP · Sample-based metrics, not platform-wide rankings.")
