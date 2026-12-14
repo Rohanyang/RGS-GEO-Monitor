@@ -6,7 +6,7 @@ RGS GEO Monitor is an early-stage GEO workspace for organizing AI answer samples
 
 > **Current status:** Local functional MVP. The application uses Streamlit and SQLite. AI answers are entered manually or imported by an operator from an official API / authorized data provider. It does not autonomously crawl consumer AI platforms.
 
-## Product modules
+## Frontend demo\n\nA standalone, responsive SaaS-style UI prototype is available in [`frontend/`](frontend/). Open `frontend/index.html` in a browser or run `python -m http.server 8080` from that directory. It includes interactive navigation, filters, sample dashboards, prompt library, competitor analysis, source intelligence, reports, and brand settings. All dashboard figures and brand examples are illustrative mock data.\n\nA GitHub Actions workflow is included for GitHub Pages deployment. In repository Settings → Pages, select **GitHub Actions** as the build/deployment source; the workflow will publish the contents of `frontend/` after a matching push.\n\n## Product modules
 
 - **Overview:** sample volume, brand mention rate, citation URL/domain counts, platform breakdown, and time trend.
 - **AI Monitoring:** capture, search, inspect, and delete original answer observations with provenance metadata.
