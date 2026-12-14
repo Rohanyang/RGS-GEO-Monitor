@@ -63,25 +63,37 @@ def init_db():
                 FOREIGN KEY(prompt_id) REFERENCES prompts(id) ON DELETE SET NULL
             )
         """)
-        # Migrate the first public prototype's observations table without losing local data.
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(observations)").fetchall()}
-        migrations = {
+        for name, declaration in {
             "project_id": "INTEGER",
             "prompt_id": "INTEGER",
             "batch_name": "TEXT DEFAULT ''",
-        }
-        for name, declaration in migrations.items():
+        }.items():
             if name not in columns:
                 conn.execute(f"ALTER TABLE observations ADD COLUMN {name} {declaration}")
-        default_project = conn.execute("SELECT id FROM projects ORDER BY id LIMIT 1").fetchone()
+
+        default_project = conn.execute("SELECT * FROM projects ORDER BY id LIMIT 1").fetchone()
         if not default_project:
+            # Preserve the first prototype's workspace settings when upgrading an old local DB.
+            legacy_brand = "RGS"
+            legacy_aliases = ""
+            legacy_competitors = ""
+            if "brand" in columns:
+                legacy = conn.execute(
+                    "SELECT brand, aliases, competitors FROM observations ORDER BY id LIMIT 1"
+                ).fetchone()
+                if legacy:
+                    legacy_brand = legacy["brand"] or "RGS"
+                    legacy_aliases = legacy["aliases"] or ""
+                    legacy_competitors = legacy["competitors"] or ""
             now = datetime.now(timezone.utc).isoformat(timespec="seconds")
             conn.execute(
-                "INSERT INTO projects(name, created_at) VALUES (?, ?)",
-                ("RGS", now),
+                """INSERT OR IGNORE INTO projects(name, aliases, competitors, created_at)
+                VALUES (?, ?, ?, ?)""",
+                (legacy_brand, legacy_aliases, legacy_competitors, now),
             )
-            default_project = conn.execute("SELECT id FROM projects WHERE name='RGS'").fetchone()
-        # Attach any records from the original single-project MVP to the default workspace.
+            default_project = conn.execute("SELECT * FROM projects ORDER BY id LIMIT 1").fetchone()
+
         conn.execute(
             "UPDATE observations SET project_id=? WHERE project_id IS NULL",
             (default_project["id"],),
@@ -144,9 +156,20 @@ def create_observation(data: dict):
         "prompt", "answer", "collection_method", "region", "batch_name", "notes",
     ]
     with _connect() as conn:
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(observations)").fetchall()}
+        values = dict(data)
+        # Backward compatibility: the original prototype required these legacy columns.
+        if "brand" in columns:
+            project = conn.execute("SELECT * FROM projects WHERE id=?", (data["project_id"],)).fetchone()
+            values.update({
+                "brand": project["name"],
+                "aliases": project["aliases"],
+                "competitors": project["competitors"],
+            })
+            fields = ["brand", "aliases", "competitors"] + fields
         conn.execute(
             f"INSERT INTO observations ({', '.join(fields)}) VALUES ({', '.join('?' for _ in fields)})",
-            [data.get(key) for key in fields],
+            [values.get(key) for key in fields],
         )
         conn.commit()
 
