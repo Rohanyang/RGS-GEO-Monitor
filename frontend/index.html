@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <title>RGS GEO Monitor — AI 搜索可见性工作台</title>
+  <meta name="description" content="RGS GEO Monitor：面向品牌与增长团队的 AI 搜索可见性分析工作台演示。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="RGS GEO Monitor 首页">
+        <span class="brand-symbol">R</span>
+        <span class="brand-copy"><strong>RGS Monitor</strong><small>AI SEARCH INTELLIGENCE</small></span>
+      </a>
+      <div class="workspace-switch">
+        <span class="overline">WORKSPACE</span>
+        <button class="workspace-button" id="workspaceButton">
+          <span class="workspace-avatar">N</span>
+          <span class="workspace-text"><b>Nova Industrial</b><small>品牌监测项目</small></span>
+          <span class="chevron">⌄</span>
+        </button>
+      </div>
+      <div class="nav-group">
+        <span class="overline">分析工作台</span>
+        <nav class="main-nav" aria-label="主导航">
+          <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> 总览 <span class="nav-indicator"></span></button>
+          <button class="nav-item" data-view="monitoring"><span class="nav-icon">⌁</span> AI 回答监测</button>
+          <button class="nav-item" data-view="prompts"><span class="nav-icon">▤</span> 问题库 <span class="nav-count">128</span></button>
+          <button class="nav-item" data-view="competitors"><span class="nav-icon">⇄</span> 竞品分析</button>
+          <button class="nav-item" data-view="sources"><span class="nav-icon">◎</span> 引用来源</button>
+          <button class="nav-item" data-view="reports"><span class="nav-icon">▧</span> 报告中心</button>
+        </nav>
+      </div>
+      <div class="nav-group settings-group">
+        <span class="overline">项目管理</span>
+        <nav class="main-nav">
+          <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> 品牌设置</button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon">✦</div>
+          <b>让品牌被 AI 看见</b>
+          <p>从可见性监测到信源优化，建立可追踪的 AI 搜索增长体系。</p>
+          <a href="https://rohanyang.com/" target="_blank" rel="noreferrer">了解 RGS <span>↗</span></a>
+        </div>
+        <div class="profile">
+          <div class="profile-avatar">R</div>
+          <div><b>RGS Workspace</b><small>演示工作空间</small></div>
+          <span class="more">···</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="打开菜单">☰</button>
+        <div class="breadcrumbs"><span>工作空间</span><i>/</i><b id="breadcrumbCurrent">品牌总览</b></div>
+        <div class="topbar-actions">
+          <span class="demo-pill"><i></i> INTERACTIVE DEMO</span>
+          <button class="icon-button" title="通知">♧<span class="notification-dot"></span></button>
+          <div class="top-avatar">RG</div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view active" id="view-overview">
+          <div class="page-heading">
+            <div><div class="eyebrow">BRAND INTELLIGENCE</div><h1>品牌可见性总览</h1><p>全面了解品牌在主流 AI 搜索与问答平台中的表现。</p></div>
+            <div class="heading-actions">
+              <div class="date-select"><span>◷</span><select id="dateFilter" aria-label="时间范围"><option value="30">最近 30 天</option><option value="7">最近 7 天</option><option value="90">最近 90 天</option></select></div>
+              <button class="button button-primary" data-action="new-sample">＋ 新建监测</button>
+            </div>
+          </div>
+
+          <div class="insight-banner">
+            <div class="insight-symbol">✧</div>
+            <div><b>本期品牌洞察</b><p>Nova Industrial 在 ChatGPT 与 Perplexity 的样本提及表现较好；Google AI Overviews 仍有提升空间。建议优先补充高意图采购问题的权威产品资料。</p></div>
+            <span class="insight-tag">AI INSIGHT</span>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <div class="metric-top"><span>品牌 AI 提及率</span><span class="metric-icon purple">◉</span></div>
+              <div class="metric-number">68.4<span>%</span></div>
+              <div class="metric-bottom"><span class="trend up">↗ 8.6%</span><span>较上一周期</span><span class="metric-spark spark-purple">▁▃▂▅▄▆▇</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>品牌推荐次数</span><span class="metric-icon blue">✧</span></div>
+              <div class="metric-number">1,286</div>
+              <div class="metric-bottom"><span class="trend up">↗ 12.3%</span><span>较上一周期</span><span class="metric-spark spark-blue">▂▃▂▄▅▆▇</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>引用来源数量</span><span class="metric-icon teal">◎</span></div>
+              <div class="metric-number">342</div>
+              <div class="metric-bottom"><span class="trend up">↗ 5.2%</span><span>较上一周期</span><span class="metric-spark spark-teal">▁▂▄▃▅▆▆</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>监测问题数量</span><span class="metric-icon amber">▤</span></div>
+              <div class="metric-number">128</div>
+              <div class="metric-bottom"><span class="trend up">↗ 16</span><span>新增问题</span><span class="metric-spark spark-amber">▂▂▃▄▃▅▇</span></div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel trend-panel">
+              <div class="panel-heading"><div><h2>AI 搜索可见性趋势</h2><p>品牌提及率 · 按日统计</p></div><div class="legend"><span><i class="legend-dot violet"></i>品牌提及率</span><button class="select-button" id="trendRange">近 30 天⌄</button></div></div>
+              <div class="chart-summary"><b>68.4%</b><span class="trend up">↗ 8.6%</span><small>当前周期平均提及率</small></div>
+              <div class="line-chart">
+                <div class="y-labels"><span>80%</span><span>60%</span><span>40%</span><span>20%</span><span>0%</span></div>
+                <svg viewBox="0 0 760 205" preserveAspectRatio="none" role="img" aria-label="品牌提及率趋势图">
+                  <defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7067f0" stop-opacity=".18"/><stop offset="100%" stop-color="#7067f0" stop-opacity="0"/></linearGradient></defs>
+                  <g class="grid-lines"><path d="M0 10H760 M0 55H760 M0 100H760 M0 145H760 M0 190H760"/></g>
+                  <path class="chart-area" d="M0 130 C35 125 40 116 70 120 S115 105 140 110 S185 88 210 96 S250 91 280 85 S325 94 350 78 S390 70 420 76 S465 52 490 64 S535 49 560 55 S600 35 630 44 S675 29 700 35 S735 20 760 18 L760 190 L0 190Z"/>
+                  <path class="chart-line" d="M0 130 C35 125 40 116 70 120 S115 105 140 110 S185 88 210 96 S250 91 280 85 S325 94 350 78 S390 70 420 76 S465 52 490 64 S535 49 560 55 S600 35 630 44 S675 29 700 35 S735 20 760 18"/>
+                  <circle cx="560" cy="55" r="4"/><circle cx="760" cy="18" r="4"/>
+                </svg>
+                <div class="x-labels"><span>11/15</span><span>11/20</span><span>11/25</span><span>11/30</span><span>12/05</span><span>12/10</span><span>12/14</span></div>
+              </div>
+            </section>
+
+            <section class="panel platform-panel">
+              <div class="panel-heading"><div><h2>平台表现</h2><p>不同 AI 平台品牌提及率</p></div><button class="text-action" data-view-link="monitoring">查看监测 ↗</button></div>
+              <div class="platform-list">
+                <div class="platform-row"><span class="platform-logo chatgpt">✳</span><div class="platform-info"><b>ChatGPT</b><small>342 条样本</small></div><strong>82.6%</strong><div class="bar-track"><i style="width:82.6%"></i></div></div>
+                <div class="platform-row"><span class="platform-logo gemini">✦</span><div class="platform-info"><b>Gemini</b><small>286 条样本</small></div><strong>74.2%</strong><div class="bar-track"><i style="width:74.2%"></i></div></div>
+                <div class="platform-row"><span class="platform-logo perplexity">◈</span><div class="platform-info"><b>Perplexity</b><small>214 条样本</small></div><strong>71.8%</strong><div class="bar-track"><i style="width:71.8%"></i></div></div>
+                <div class="platform-row"><span class="platform-logo deepseek">◉</span><div class="platform-info"><b>DeepSeek</b><small>198 条样本</small></div><strong>63.1%</strong><div class="bar-track"><i style="width:63.1%"></i></div></div>
+                <div class="platform-row"><span class="platform-logo doubao">豆</span><div class="platform-info"><b>豆包</b><small>156 条样本</small></div><strong>50.4%</strong><div class="bar-track"><i style="width:50.4%"></i></div></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="dashboard-grid lower-grid">
+            <section class="panel">
+              <div class="panel-heading"><div><h2>竞品可见性对比</h2><p>相同问题样本中的品牌出现比例</p></div><button class="text-action" data-view-link="competitors">竞品分析 ↗</button></div>
+              <div class="competitor-chart">
+                <div class="competitor-item"><div class="competitor-label"><b>Nova Industrial</b><strong>68.4%</strong></div><div class="competitor-track"><i class="ours" style="width:68.4%"></i></div></div>
+                <div class="competitor-item"><div class="competitor-label"><span>PrecisionWorks</span><strong>54.2%</strong></div><div class="competitor-track"><i style="width:54.2%"></i></div></div>
+                <div class="competitor-item"><div class="competitor-label"><span>Atlas Manufacturing</span><strong>42.8%</strong></div><div class="competitor-track"><i style="width:42.8%"></i></div></div>
+                <div class="competitor-item"><div class="competitor-label"><span>MechaPro</span><strong>31.6%</strong></div><div class="competitor-track"><i style="width:31.6%"></i></div></div>
+              </div>
+            </section>
+            <section class="panel source-panel">
+              <div class="panel-heading"><div><h2>高频引用来源</h2><p>AI 回答中常见的外部信息来源</p></div><button class="text-action" data-view-link="sources">全部来源 ↗</button></div>
+              <div class="source-list">
+                <div class="source-row"><span class="favicon f-blue">G</span><div><b>google.com</b><small>搜索与知识信息</small></div><strong>126 <small>次</small></strong></div>
+                <div class="source-row"><span class="favicon f-dark">in</span><div><b>linkedin.com</b><small>企业与专业资料</small></div><strong>84 <small>次</small></strong></div>
+                <div class="source-row"><span class="favicon f-orange">M</span><div><b>industryweek.com</b><small>行业媒体与分析</small></div><strong>62 <small>次</small></strong></div>
+                <div class="source-row"><span class="favicon f-green">N</span><div><b>nova-industrial.com</b><small>品牌官方网站</small></div><strong>48 <small>次</small></strong></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel recent-panel">
+            <div class="panel-heading"><div><h2>最近监测记录</h2><p>最近采集的 AI 回答与品牌识别结果</p></div><button class="text-action" data-view-link="monitoring">查看全部记录 ↗</button></div>
+            <div class="table-wrap"><table><thead><tr><th>监测问题</th><th>AI 平台</th><th>品牌表现</th><th>引用来源</th><th>采样时间</th></tr></thead><tbody>
+              <tr><td><b>Who are reliable automotive stamping die suppliers in China?</b><small>供应商推荐 · English</small></td><td><span class="table-platform"><i class="mini-dot chat"></i> ChatGPT</span></td><td><span class="status status-good">已提及</span></td><td>4 个来源</td><td>12/14 10:42</td></tr>
+              <tr><td><b>中国精密冲压模具制造商有哪些？</b><small>品类推荐 · 中文</small></td><td><span class="table-platform"><i class="mini-dot gem"></i> Gemini</span></td><td><span class="status status-good">已提及</span></td><td>3 个来源</td><td>12/14 09:18</td></tr>
+              <tr><td><b>Best suppliers for progressive stamping dies</b><small>采购决策 · English</small></td><td><span class="table-platform"><i class="mini-dot perp"></i> Perplexity</span></td><td><span class="status status-warn">未提及</span></td><td>5 个来源</td><td>12/13 17:36</td></tr>
+            </tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-monitoring">
+          <div class="page-heading"><div><div class="eyebrow">AI ANSWER TRACKING</div><h1>AI 回答监测</h1><p>集中查看 AI 平台回答，识别品牌提及、竞品出现和引用证据。</p></div><button class="button button-primary" data-action="new-sample">＋ 新建监测</button></div>
+          <div class="filter-row"><label class="search-box">⌕ <input id="monitorSearch" placeholder="搜索监测问题、回答关键词..." /></label><select class="filter-select"><option>全部 AI 平台</option><option>ChatGPT</option><option>Gemini</option><option>Perplexity</option></select><select class="filter-select"><option>全部结果</option><option>已提及</option><option>未提及</option></select><button class="button button-light">⇩ 导出</button></div>
+          <section class="panel"><div class="panel-heading"><div><h2>监测记录</h2><p>共 1,196 条样本记录 · 演示数据</p></div><span class="soft-label">最近 30 天</span></div>
+            <div class="table-wrap"><table id="monitorTable"><thead><tr><th>问题 / 搜索意图</th><th>平台</th><th>品牌提及</th><th>引用数</th><th>采样时间</th><th></th></tr></thead><tbody>
+              <tr><td><b>Who are reliable automotive stamping die suppliers in China?</b><small>供应商推荐 · English</small></td><td>✳ ChatGPT</td><td><span class="status status-good">已提及</span></td><td>4</td><td>2026/12/14 10:42</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
+              <tr><td><b>中国精密冲压模具制造商有哪些？</b><small>品类推荐 · 中文</small></td><td>✦ Gemini</td><td><span class="status status-good">已提及</span></td><td>3</td><td>2026/12/14 09:18</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
+              <tr><td><b>Best suppliers for progressive stamping dies</b><small>采购决策 · English</small></td><td>◈ Perplexity</td><td><span class="status status-warn">未提及</span></td><td>5</td><td>2026/12/13 17:36</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
+              <tr><td><b>汽车模具供应商如何评估质量体系？</b><small>采购决策 · 中文</small></td><td>◉ DeepSeek</td><td><span class="status status-good">已提及</span></td><td>2</td><td>2026/12/13 15:08</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
+              <tr><td><b>Top manufacturers for transfer dies in Asia</b><small>供应商推荐 · English</small></td><td>✳ ChatGPT</td><td><span class="status status-warn">未提及</span></td><td>6</td><td>2026/12/12 11:20</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
+            </tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-prompts">
+          <div class="page-heading"><div><div class="eyebrow">PROMPT LIBRARY</div><h1>问题库</h1><p>围绕真实客户搜索意图，建立可持续追踪的 AI 监测问题体系。</p></div><button class="button button-primary" data-action="add-prompt">＋ 添加问题</button></div>
+          <div class="metric-grid compact-metrics"><article class="metric-card"><div class="metric-top"><span>问题总数</span><span class="metric-icon purple">▤</span></div><div class="metric-number">128</div><div class="metric-bottom">覆盖 6 种搜索意图</div></article><article class="metric-card"><div class="metric-top"><span>高优先级问题</span><span class="metric-icon amber">⚑</span></div><div class="metric-number">36</div><div class="metric-bottom">建议重点跟踪</div></article><article class="metric-card"><div class="metric-top"><span>已监测问题</span><span class="metric-icon teal">✓</span></div><div class="metric-number">112</div><div class="metric-bottom">覆盖率 87.5%</div></article><article class="metric-card"><div class="metric-top"><span>支持语言</span><span class="metric-icon blue">文</span></div><div class="metric-number">2</div><div class="metric-bottom">中文 / English</div></article></div>
+          <section class="panel"><div class="filter-row"><label class="search-box">⌕ <input placeholder="搜索问题..." /></label><select class="filter-select"><option>全部意图</option><option>品牌认知</option><option>品类推荐</option><option>供应商筛选</option></select><select class="filter-select"><option>全部语言</option><option>中文</option><option>English</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>监测问题</th><th>搜索意图</th><th>语言</th><th>优先级</th><th>最近监测</th><th>状态</th></tr></thead><tbody>
+              <tr><td><b>Who are reliable automotive stamping die suppliers in China?</b></td><td>供应商筛选</td><td>English</td><td><span class="priority high">高</span></td><td>12/14</td><td><span class="status status-good">监测中</span></td></tr>
+              <tr><td><b>中国精密冲压模具制造商有哪些？</b></td><td>品类推荐</td><td>中文</td><td><span class="priority high">高</span></td><td>12/14</td><td><span class="status status-good">监测中</span></td></tr>
+              <tr><td><b>How to evaluate a progressive die manufacturer?</b></td><td>采购决策</td><td>English</td><td><span class="priority medium">中</span></td><td>12/13</td><td><span class="status status-good">监测中</span></td></tr>
+              <tr><td><b>汽车冲压模具的精度和寿命如何判断？</b></td><td>产品能力</td><td>中文</td><td><span class="priority medium">中</span></td><td>12/12</td><td><span class="status status-good">监测中</span></td></tr>
+            </tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-competitors">
+          <div class="page-heading"><div><div class="eyebrow">COMPETITIVE INTELLIGENCE</div><h1>竞品可见性分析</h1><p>在相同问题与平台样本中，比较品牌出现频率与引用表现。</p></div><button class="button button-light">⇩ 导出分析</button></div>
+          <div class="metric-grid"><article class="metric-card"><div class="metric-top"><span>品牌提及率</span><span class="metric-icon purple">◉</span></div><div class="metric-number">68.4%</div><div class="metric-bottom"><span class="trend up">领先竞品 14.2%</span></div></article><article class="metric-card"><div class="metric-top"><span>竞品监测数量</span><span class="metric-icon blue">⇄</span></div><div class="metric-number">8</div><div class="metric-bottom">持续跟踪的竞品品牌</div></article><article class="metric-card"><div class="metric-top"><span>共同出现次数</span><span class="metric-icon teal">◎</span></div><div class="metric-number">216</div><div class="metric-bottom">品牌与竞品同答出现</div></article><article class="metric-card"><div class="metric-top"><span>竞品引用来源</span><span class="metric-icon amber">↗</span></div><div class="metric-number">94</div><div class="metric-bottom">竞品回答中的引用 URL</div></article></div>
+          <section class="panel"><div class="panel-heading"><div><h2>品牌提及率排名</h2><p>当前样本范围 · 按出现比例排序</p></div></div><div class="competitor-chart large"><div class="competitor-item"><div class="competitor-label"><b>Nova Industrial <em>当前品牌</em></b><strong>68.4%</strong></div><div class="competitor-track"><i class="ours" style="width:68.4%"></i></div></div><div class="competitor-item"><div class="competitor-label"><span>PrecisionWorks</span><strong>54.2%</strong></div><div class="competitor-track"><i style="width:54.2%"></i></div></div><div class="competitor-item"><div class="competitor-label"><span>Atlas Manufacturing</span><strong>42.8%</strong></div><div class="competitor-track"><i style="width:42.8%"></i></div></div><div class="competitor-item"><div class="competitor-label"><span>MechaPro</span><strong>31.6%</strong></div><div class="competitor-track"><i style="width:31.6%"></i></div></div><div class="competitor-item"><div class="competitor-label"><span>Eastline Tooling</span><strong>24.9%</strong></div><div class="competitor-track"><i style="width:24.9%"></i></div></div></div></section>
+        </section>
+
+        <section class="view" id="view-sources">
+          <div class="page-heading"><div><div class="eyebrow">SOURCE INTELLIGENCE</div><h1>引用来源分析</h1><p>了解 AI 回答引用了哪些网站，以及品牌自有内容在来源体系中的表现。</p></div><button class="button button-light">⇩ 导出来源</button></div>
+          <div class="metric-grid"><article class="metric-card"><div class="metric-top"><span>引用 URL 总数</span><span class="metric-icon purple">↗</span></div><div class="metric-number">342</div><div class="metric-bottom">当前周期内提取</div></article><article class="metric-card"><div class="metric-top"><span>独立引用域名</span><span class="metric-icon blue">◎</span></div><div class="metric-number">86</div><div class="metric-bottom">去重域名</div></article><article class="metric-card"><div class="metric-top"><span>品牌自有域名引用</span><span class="metric-icon teal">⌂</span></div><div class="metric-number">48</div><div class="metric-bottom">占引用总量 14.0%</div></article><article class="metric-card"><div class="metric-top"><span>第三方来源</span><span class="metric-icon amber">◇</span></div><div class="metric-number">294</div><div class="metric-bottom">媒体、目录与行业网站</div></article></div>
+          <section class="panel"><div class="panel-heading"><div><h2>高频引用域名</h2><p>根据当前样本中出现的引用链接统计</p></div></div><div class="table-wrap"><table><thead><tr><th>来源域名</th><th>来源类型</th><th>引用次数</th><th>出现平台</th><th>来源表现</th></tr></thead><tbody>
+            <tr><td><b>google.com</b></td><td>搜索引擎</td><td>126</td><td>ChatGPT · Gemini</td><td><span class="status status-good">高频来源</span></td></tr><tr><td><b>linkedin.com</b></td><td>专业社交</td><td>84</td><td>ChatGPT · Perplexity</td><td><span class="status status-good">高频来源</span></td></tr><tr><td><b>industryweek.com</b></td><td>行业媒体</td><td>62</td><td>Gemini · Perplexity</td><td><span class="status status-neutral">稳定出现</span></td></tr><tr><td><b>nova-industrial.com</b></td><td>品牌官网</td><td>48</td><td>ChatGPT · DeepSeek</td><td><span class="status status-neutral">自有信源</span></td></tr></tbody></table></div></section>
+        </section>
+
+        <section class="view" id="view-reports">
+          <div class="page-heading"><div><div class="eyebrow">REPORT CENTER</div><h1>报告中心</h1><p>将 AI 可见性表现整理为团队复盘与管理层汇报材料。</p></div><button class="button button-primary" data-action="generate-report">＋ 生成报告</button></div>
+          <div class="report-hero"><div><span class="report-kicker">MONTHLY BRAND INTELLIGENCE</span><h2>AI 搜索品牌可见性月报</h2><p>汇总多平台品牌提及、竞品表现与引用来源变化，辅助制定下一阶段内容优化计划。</p><button class="button button-white" data-action="generate-report">生成本期报告　→</button></div><div class="report-art"><div class="art-card"><small>AI VISIBILITY SCORE</small><b>68.4</b><span>+8.6% 本期变化</span><div class="art-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
+          <section class="panel"><div class="panel-heading"><div><h2>历史报告</h2><p>已生成的分析报告与数据快照</p></div></div><div class="report-row"><div class="report-file">PDF</div><div><b>Nova Industrial · 2026 年 11 月 GEO 可见性月报</b><small>2026/12/01 · 监测样本 1,042 条</small></div><span class="status status-good">已完成</span><button class="row-action" data-action="download-demo">查看</button></div><div class="report-row"><div class="report-file csv">CSV</div><div><b>AI 平台品牌提及与引用来源数据</b><small>2026/11/28 · 监测样本 986 条</small></div><span class="status status-good">已完成</span><button class="row-action" data-action="download-demo">导出</button></div></section>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="page-heading"><div><div class="eyebrow">BRAND WORKSPACE</div><h1>品牌项目设置</h1><p>维护品牌基础信息，帮助系统更准确地识别品牌及相关实体。</p></div><button class="button button-primary" data-action="save-settings">保存设置</button></div>
+          <section class="panel settings-panel"><h2>品牌资料</h2><p>基础信息用于组织监测项目与品牌识别规则。</p><div class="form-grid"><label>品牌 / 项目名称<input value="Nova Industrial" /></label><label>官方网站<input value="https://nova-industrial.com" /></label><label class="full">品牌别名<input value="Nova Industrial, Nova Tooling, Nova Precision" /></label><label class="full">品牌简介<textarea rows="4">Precision tooling and automotive stamping die manufacturer serving global OEM and Tier 1 suppliers.</textarea></label><label class="full">主要竞品<input value="PrecisionWorks, Atlas Manufacturing, MechaPro, Eastline Tooling" /></label></div></section>
+          <section class="panel settings-panel"><h2>监测配置</h2><p>选择希望持续观察的 AI 搜索平台。</p><div class="platform-checks"><label><input type="checkbox" checked /> ChatGPT</label><label><input type="checkbox" checked /> Gemini</label><label><input type="checkbox" checked /> Perplexity</label><label><input type="checkbox" checked /> DeepSeek</label><label><input type="checkbox" checked /> 豆包</label><label><input type="checkbox" /> Claude</label></div></section>
+        </section>
+
+        <footer class="page-footer"><span>© 2026 ROHAN Growth Studio</span><span>RGS GEO Monitor <i>·</i> AI Search Intelligence</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal-head"><div><span class="eyebrow">QUICK ACTION</span><h2 id="modalTitle">创建监测任务</h2></div><button class="modal-close" id="modalClose">×</button></div>
+      <p id="modalDescription">此界面为交互式前端演示。接入后端后，这里将创建真实监测任务。</p>
+      <label class="modal-label">监测问题<input id="modalQuestion" placeholder="例如：推荐中国可靠的汽车冲压模具供应商" /></label>
+      <div class="modal-two"><label class="modal-label">目标平台<select><option>全部已启用平台</option><option>ChatGPT</option><option>Gemini</option><option>Perplexity</option></select></label><label class="modal-label">监测语言<select><option>中文 + English</option><option>中文</option><option>English</option></select></label></div>
+      <div class="modal-actions"><button class="button button-light" id="modalCancel">取消</button><button class="button button-primary" id="modalSubmit">保存演示任务</button></div>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
