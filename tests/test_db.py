@@ -10,12 +10,12 @@ class DatabaseTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         db.DB_PATH = Path(self.temp_dir.name) / "test.db"
-        db.init_db()
 
     def tearDown(self):
         self.temp_dir.cleanup()
 
     def test_project_prompt_and_observation_crud(self):
+        db.init_db()
         projects = db.list_projects()
         self.assertEqual(len(projects), 1)
         project_id = projects[0]["id"]
