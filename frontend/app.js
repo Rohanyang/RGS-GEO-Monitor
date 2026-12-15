@@ -111,4 +111,4 @@ document.querySelectorAll("[data-client-select],[data-project-open]").forEach(bu
  }
  if(button.hasAttribute("data-project-open"))showView("overview");
 }));
-document.getElementById("switchClientContext")?.addEventListener("click",()=>{workspaceMenu.hidden=false;workspaceButton.setAttribute("aria-expanded","true");workspaceButton.focus()});
+document.getElementById("switchClientContext")?.addEventListener("click",()=>showView("projects"));
