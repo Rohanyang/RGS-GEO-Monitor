@@ -87,7 +87,7 @@ document.querySelectorAll('[data-action="new-sample"]').forEach(el=>el.addEventL
 document.querySelectorAll('[data-action="generate-report"],[data-action="download-demo"]').forEach(el=>el.addEventListener("click",()=>openPermission("自动报告生成与文件导出","报告生成依赖真实监测结果、证据链接和数据快照。当前历史报告为界面示例，不能作为真实客户报告下载。")));
 document.querySelectorAll('[data-action="new-task"]').forEach(el=>el.addEventListener("click",()=>openPermission("GEO 优化任务协作","任务分派、负责人、状态流转与验收记录需要项目数据库和团队权限。")));
 document.querySelectorAll('[data-action="new-deliverable"],[data-action="create-diagnosis"],[data-action="add-client"]').forEach(el=>el.addEventListener("click",()=>openPermission("客户项目与交付管理","多客户数据隔离、诊断记录和交付物版本管理需要后端项目空间。当前演示数据不会被当作真实客户档案。")));
-document.querySelectorAll('[data-action="detail"]').forEach(el=>el.addEventListener("click",()=>openModal("监测样本详情","当前列表为演示样本。真实版本会展示原始回答、命中片段、引用 URL、模型版本、地区与采样时间。")));
+
 document.querySelectorAll('[data-action="preview-deliverable"]').forEach(el=>el.addEventListener("click",()=>openModal("交付物结构预览","标准交付结构：监测范围与方法、问题与平台样本明细、品牌提及与推荐位置、竞品对比、引用证据、事实错误清单、优先级建议与复测计划。")));
 document.querySelectorAll('[data-action="save-onboarding"]').forEach(el=>el.addEventListener("click",()=>{saveOnboardingDraft();toast("项目草案已保存到当前浏览器。更换设备或清理浏览器数据后不会自动同步。")}));
 document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboarding .onboarding-grid select,#view-onboarding .onboarding-grid textarea").forEach(el=>{el.addEventListener("input",saveOnboardingDraft);el.addEventListener("change",saveOnboardingDraft)});
@@ -123,7 +123,11 @@ function exportTableCsv(tableId){
 document.querySelectorAll('[data-action="export-csv"]').forEach(el=>el.addEventListener("click",()=>exportTableCsv(el.dataset.exportTable)));
 document.getElementById("dateFilter").addEventListener("change",e=>{const range=document.getElementById("trendRange");if(range)range.value=e.target.value;renderClientTrends(activeClient,e.target.value);});
 document.getElementById("trendRange").addEventListener("change",e=>{const filter=document.getElementById("dateFilter");if(filter)filter.value=e.target.value;renderClientTrends(activeClient,e.target.value);});
-const search=document.getElementById("monitorSearch");if(search)search.addEventListener("input",()=>{const q=search.value.toLowerCase();document.querySelectorAll("#monitorTable tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(q)?"":"none")});
+["monitorSearch","monitorPlatformFilter","monitorMentionFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener(id==="monitorSearch"?"input":"change",renderMonitoring)}); 
+document.getElementById("monitorTableBody")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-record-id]");if(!button)return;
+ selectedEvidenceId=button.dataset.recordId;showView("evidence");renderEvidenceReview();
+});
 
 
 let activeClient="nova";
@@ -197,6 +201,24 @@ function evidenceSignals(record){
  const competitorHits=d.competitors.filter(term=>answer.toLowerCase().includes(term.toLowerCase()));
  const urls=[...new Set(answer.match(/https?:\/\/[^\s\]\)\}<>"']+/gi)||[])];
  return {brandHits,competitorHits,urls};
+}
+function renderMonitoring(){
+ const body=document.getElementById("monitorTableBody");if(!body)return;
+ const records=evidenceRecords(),d=clientProfiles[activeClient];
+ const q=(document.getElementById("monitorSearch")?.value||"").trim().toLowerCase();
+ const platform=document.getElementById("monitorPlatformFilter")?.value||"all";
+ const mention=document.getElementById("monitorMentionFilter")?.value||"all";
+ const rows=records.map(record=>{
+  const signals=evidenceSignals(record),mentioned=signals.brandHits.length>0;
+  return {...record,mentioned,citations:signals.urls.length};
+ }).filter(record=>{
+  const text=[record.question,record.answer,record.intent,record.platform].join(" ").toLowerCase();
+  return (!q||text.includes(q))&&(platform==="all"||record.platform===platform)&&(mention==="all"||(mention==="mentioned"&&record.mentioned)||(mention==="not-mentioned"&&!record.mentioned));
+ });
+ const summary=document.getElementById("monitorRecordSummary");
+ if(summary)summary.textContent="当前客户："+d.name+" · "+records.length+" 条示例回答 · 当前显示 "+rows.length+" 条";
+ body.innerHTML=rows.map(record=>'<tr><td><b>'+escapeEvidence(record.question)+'</b><small>'+escapeEvidence(record.intent)+'</small></td><td><span class="table-platform">'+escapeEvidence(record.platform)+'</span></td><td><span class="status '+(record.mentioned?"status-good":"status-warn")+'">'+(record.mentioned?"已提及":"未提及")+'</span></td><td>'+record.citations+'</td><td>'+escapeEvidence(record.date)+'</td><td><button class="row-action" type="button" data-record-id="'+escapeEvidence(record.id)+'">查看证据</button></td></tr>').join("");
+ if(!rows.length)body.innerHTML='<tr><td colspan="6" class="empty-state">没有符合条件的监测记录</td></tr>';
 }
 function renderEvidenceReview(){
  const list=document.getElementById("evidenceSampleList"),detail=document.getElementById("evidenceDetail");
@@ -376,6 +398,7 @@ function applyClientContext(id,notify=true){
  if(projectName)projectName.value=d.name;
  const projectIntro=document.querySelector("#view-onboarding .onboarding-grid input");
  if(projectIntro)projectIntro.value=d.name;
+ renderMonitoring();
  restoreOnboardingDraft();
  restoreSettings();renderPrompts();
  if(notify)toast("已切换客户："+d.name+"。当前页面已加载该客户对应的演示样本。");
