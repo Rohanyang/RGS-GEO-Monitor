@@ -102,6 +102,8 @@ function applyClientContext(id,notify=true){
 }
 const savedClient=readStored("rgs-geo-active-client","nova");
 applyClientContext(clientProfiles[savedClient]?savedClient:"nova",false);
+const savedView=readStored("rgs-geo-active-view","overview");
+if(labels[savedView])showView(savedView);
 document.querySelectorAll("[data-client-select],[data-project-open]").forEach(button=>button.addEventListener("click",()=>{
  const id=button.dataset.clientSelect||button.dataset.projectOpen;
  applyClientContext(id);
