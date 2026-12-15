@@ -59,9 +59,9 @@ https://rohanyang.github.io/RGS-GEO-Monitor/
 
 ## Backend integration boundary / 后端接口预留
 
-The frontend remains static-first and continues to work without a backend. A small API client boundary is provided in `frontend/api-client.js`; set `window.RGS_API_BASE_URL` before loading it to enable requests. The endpoint contract and payload conventions are documented in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
+The frontend remains static-first and continues to work without a backend. A small API client boundary is provided in `frontend/api-client.js`, and `frontend/data-service.js` exposes shared Demo/local and remote API adapters. Set `window.RGS_API_BASE_URL` before loading the scripts to enable remote calls. Existing CRUD screens remain on local demo persistence until their async loading/error states are migrated. The endpoint contract and payload conventions are documented in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
 
-前端采用静态优先策略：没有后端时仍可正常展示现有演示；后续可通过 `frontend/api-client.js` 接入服务端。正式配置 API 地址时，在加载该脚本前设置 `window.RGS_API_BASE_URL`。接口路径、数据结构和来源标记见 [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)。
+前端采用静态优先策略：没有后端时仍可正常展示现有演示；`frontend/data-service.js` 提供统一的本地存储适配器和远程 API 适配器。正式配置 API 地址时，在加载脚本前设置 `window.RGS_API_BASE_URL`。现有页面 CRUD 暂时仍使用本地演示存储，待补齐异步加载与错误状态后再逐模块切换。接口路径、数据结构和来源标记见 [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)。
 
 The API client is an integration seam, not a deployed backend. No live API service, authentication, cloud database, or automatic AI-platform collection is included yet.
 
