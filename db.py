@@ -150,6 +150,18 @@ def list_prompts(project_id: int, active_only: bool = False) -> list[dict]:
         return [_dict(x) for x in conn.execute(query, (project_id,)).fetchall()]
 
 
+def update_prompt(prompt_id: int, fields: dict):
+    allowed = {"question", "category", "language", "priority", "active"}
+    updates = {k: v for k, v in fields.items() if k in allowed}
+    if not updates:
+        return
+    columns = ", ".join(f"{key}=?" for key in updates)
+    values = list(updates.values()) + [prompt_id]
+    with _connect() as conn:
+        conn.execute(f"UPDATE prompts SET {columns} WHERE id=?", values)
+        conn.commit()
+
+
 def create_observation(data: dict):
     fields = [
         "project_id", "prompt_id", "sampled_at", "platform", "model_version",
