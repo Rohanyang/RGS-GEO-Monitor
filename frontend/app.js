@@ -66,3 +66,35 @@ if(projectStatusFilter) projectStatusFilter.addEventListener("change",()=>{
 });
 document.querySelectorAll('[data-action="add-client"]').forEach(el=>el.addEventListener("click",()=>openModal("新建客户项目","演示原型：下一阶段将补充客户名称、官网、行业、联系人、品牌档案与项目范围字段。")));
 
+
+const clientProfiles={"nova":{"name":"Nova Industrial","meta":"汽车冲压模具 · 中国 / 北美 / 欧洲","industry":"汽车冲压模具","mention":"68.4","recommendations":"1,286","citations":"342","prompts":"128","trackedCompetitors":"8","coMentions":"216","competitorCitations":"94","sourceUrls":"342","domains":"86","ownedSources":"48","thirdParty":"294","insight":"Nova Industrial 在 ChatGPT 与 Perplexity 的样本提及表现较好；Google AI Overviews 仍有提升空间。建议优先补充高意图采购问题的权威产品资料。","competitors":["PrecisionWorks","Atlas Manufacturing","MechaPro","Eastline Tooling"],"rows":[["Who are reliable automotive stamping die suppliers in China?","ChatGPT","已提及","4"],["中国精密冲压模具制造商有哪些？","Gemini","已提及","3"],["Best suppliers for progressive stamping dies","Perplexity","未提及","5"]]},"everbright":{"name":"Everbright Components","meta":"精密金属零部件 · 北美 / 东南亚","industry":"精密金属零部件","mention":"42.7","recommendations":"684","citations":"219","prompts":"96","trackedCompetitors":"6","coMentions":"143","competitorCitations":"71","sourceUrls":"219","domains":"63","ownedSources":"29","thirdParty":"190","insight":"Everbright Components 在精密金属零部件类问题中有一定曝光，但品牌官网引用偏少。建议优先补齐材料能力、加工公差与质量体系等可验证内容。","competitors":["MetalCore Precision","Apex Components","Jinlong Metal","ProStamp"],"rows":[["Precision metal stamping suppliers for automotive components","ChatGPT","已提及","3"],["Best CNC and sheet metal partners in Southeast Asia","Perplexity","未提及","4"],["精密金属零件加工厂如何选择？","DeepSeek","已提及","2"]]},"mechatek":{"name":"MechaTek Systems","meta":"工业自动化设备 · 欧洲","industry":"工业自动化设备","mention":"18.2","recommendations":"126","citations":"74","prompts":"54","trackedCompetitors":"5","coMentions":"82","competitorCitations":"38","sourceUrls":"74","domains":"31","ownedSources":"11","thirdParty":"63","insight":"MechaTek Systems 当前处于项目待启动阶段，样本量较小，不能与成熟项目直接横向比较。建议先确认产品分类、欧洲目标国家和核心集成场景，再建立基线问题集。","competitors":["EuroMotion Automation","ControlAxis","MecaDrive","Nordic Robotics"],"rows":[["Industrial automation system integrators in Germany","Gemini","未提及","2"],["Best modular conveyor automation suppliers Europe","ChatGPT","已提及","1"],["工业自动化产线集成商推荐","DeepSeek","未提及","1"]]},"northstar":{"name":"Northstar Tooling","meta":"精密模具 · 中国 / 日本","industry":"精密模具","mention":"26.5","recommendations":"208","citations":"91","prompts":"42","trackedCompetitors":"4","coMentions":"59","competitorCitations":"27","sourceUrls":"91","domains":"38","ownedSources":"17","thirdParty":"74","insight":"Northstar Tooling 目前是售前诊断样本。品牌提及主要集中在中文品类问题，日文采购意图覆盖不足。建议先做中日双语品牌实体核验与供应商筛选问题研究。","competitors":["Kanto Die Works","PrecisionWorks Japan","Hikari Tooling","Eastline Tooling"],"rows":[["中国精密模具制造商有哪些？","DeepSeek","已提及","2"],["Japanese precision die suppliers for automotive OEMs","Gemini","未提及","3"],["精密金型メーカーの選び方","Perplexity","未提及","1"]]}};
+function applyClientContext(id,notify=true){
+ const d=clientProfiles[id]; if(!d)return;
+ activeClient=id;
+ document.querySelectorAll("[data-client-card]").forEach(card=>card.classList.toggle("selected",card.dataset.clientCard===id));
+ document.querySelectorAll("#projectTable tbody tr").forEach(row=>row.hidden=row.dataset.client!==id);
+ const nameEl=document.getElementById("activeClientName"),metaEl=document.getElementById("activeClientMeta");
+ if(nameEl)nameEl.textContent=d.name;if(metaEl)metaEl.textContent=d.meta;
+ document.querySelector(".workspace-text b").textContent=d.name;
+ document.querySelector(".workspace-text small").textContent="客户项目 · 演示空间";
+ document.querySelector(".workspace-avatar").textContent=d.name.charAt(0);
+ const scope=document.getElementById("projectScopeLabel");if(scope)scope.textContent="当前客户："+d.name+" · 项目列表已按客户筛选";
+ Object.entries(d).forEach(([key,value])=>{const el=document.querySelector('[data-metric="'+key+'"]');if(el)el.textContent=value;});
+ const insight=document.querySelector("#overviewInsight p");if(insight)insight.textContent=d.insight;
+ const competitorBars=document.querySelectorAll("#view-competitors .competitor-item .competitor-label span");
+ d.competitors.forEach((name,i)=>{if(competitorBars[i])competitorBars[i].textContent=name;});
+ const monitorRows=document.querySelectorAll("#monitorTable tbody tr");
+ d.rows.forEach((row,i)=>{if(!monitorRows[i])return;const cells=monitorRows[i].children;cells[0].querySelector("b").textContent=row[0];cells[1].textContent=row[1];cells[2].innerHTML='<span class="status '+(row[2]==="已提及"?"status-good":"status-warn")+'">'+row[2]+'</span>';cells[3].textContent=row[3];});
+ const projectName=document.querySelector("#view-settings .form-grid input");
+ if(projectName)projectName.value=d.name;
+ const projectIntro=document.querySelector("#view-onboarding .onboarding-grid input");
+ if(projectIntro)projectIntro.value=d.name;
+ if(notify)toast("已切换客户："+d.name+"。当前页面已加载该客户对应的演示样本。");
+}
+applyClientContext("nova",false);
+document.querySelectorAll("[data-client-select],[data-project-open]").forEach(button=>button.addEventListener("click",()=>{
+ const id=button.dataset.clientSelect||button.dataset.projectOpen;
+ applyClientContext(id);
+ if(button.hasAttribute("data-project-open"))showView("overview");
+}));
+document.getElementById("switchClientContext")?.addEventListener("click",()=>showView("projects"));
