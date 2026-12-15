@@ -1,7 +1,7 @@
 const navItems=document.querySelectorAll(".nav-item[data-view]");
 const views=document.querySelectorAll(".view");
 const breadcrumb=document.getElementById("breadcrumbCurrent");
-const labels={overview:"品牌总览",monitoring:"AI 回答监测",prompts:"问题库",competitors:"竞品分析",sources:"引用来源",reports:"报告中心",settings:"品牌设置",diagnosis:"合作前 · 品牌诊断",onboarding:"合作后 · 项目启动",execution:"GEO 执行工作台",deliverables:"客户交付物"};
+const labels={overview:"品牌总览",monitoring:"AI 回答监测",prompts:"问题库",competitors:"竞品分析",sources:"引用来源",reports:"报告中心",settings:"品牌设置",diagnosis:"合作前 · 品牌诊断",onboarding:"合作后 · 项目启动",execution:"GEO 执行工作台",deliverables:"客户交付物",projects:"客户项目管理"};
 const toastEl=document.getElementById("toast");let toastTimer;
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2800)}
 function showView(name){views.forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));navItems.forEach(n=>n.classList.toggle("active",n.dataset.view===name));breadcrumb.textContent=labels[name]||"品牌总览";document.querySelector(".sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
@@ -31,4 +31,37 @@ document.getElementById("modalSubmit").addEventListener("click",()=>{const q=doc
 document.getElementById("dateFilter").addEventListener("change",e=>toast("已切换到最近 "+e.target.value+" 天视图（演示数据）"));
 document.getElementById("trendRange").addEventListener("click",()=>toast("趋势图时间范围控件将在后续数据版本中启用"));
 const search=document.getElementById("monitorSearch");if(search)search.addEventListener("input",()=>{const q=search.value.toLowerCase();document.querySelectorAll("#monitorTable tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(q)?"":"none")});
-document.getElementById("workspaceButton").addEventListener("click",()=>toast("当前演示空间：Nova Industrial · 示例客户项目"));
+
+const demoClients={nova:"Nova Industrial",everbright:"Everbright Components",mechatek:"MechaTek Systems",northstar:"Northstar Tooling"};
+let activeClient="nova";
+function setActiveClient(id){
+  if(!demoClients[id]) return;
+  activeClient=id;
+  document.querySelectorAll("[data-client-card]").forEach(card=>card.classList.toggle("selected",card.dataset.clientCard===id));
+  document.querySelectorAll("#projectTable tbody tr").forEach(row=>row.hidden=row.dataset.client!==id);
+  const name=demoClients[id];
+  document.querySelector(".workspace-text b").textContent=name;
+  document.querySelector(".workspace-text small").textContent="客户项目 · 演示空间";
+  document.querySelector(".workspace-avatar").textContent=name.charAt(0);
+  document.getElementById("projectScopeLabel").textContent="当前客户："+name+" · 项目列表已按客户筛选";
+  toast("已切换到 "+name+"；分析页面仍为统一演示样本，未加载独立客户数据。");
+}
+document.querySelectorAll("[data-client-select],[data-project-open]").forEach(button=>button.addEventListener("click",()=>{
+  const id=button.dataset.clientSelect||button.dataset.projectOpen;
+  setActiveClient(id);
+  if(button.hasAttribute("data-project-open")) showView("overview");
+}));
+document.getElementById("workspaceButton").addEventListener("click",()=>showView("projects"));
+const clientSearch=document.getElementById("clientSearch");
+if(clientSearch) clientSearch.addEventListener("input",()=>{
+  const q=clientSearch.value.trim().toLowerCase();
+  document.querySelectorAll(".client-card").forEach(card=>card.hidden=!card.innerText.toLowerCase().includes(q));
+});
+const projectStatusFilter=document.getElementById("projectStatusFilter");
+if(projectStatusFilter) projectStatusFilter.addEventListener("change",()=>{
+  document.querySelectorAll("#projectTable tbody tr").forEach(row=>{
+    row.hidden=row.dataset.client!==activeClient || (projectStatusFilter.value!=="all" && row.dataset.status!==projectStatusFilter.value);
+  });
+});
+document.querySelectorAll('[data-action="add-client"]').forEach(el=>el.addEventListener("click",()=>openModal("新建客户项目","演示原型：下一阶段将补充客户名称、官网、行业、联系人、品牌档案与项目范围字段。")));
+
