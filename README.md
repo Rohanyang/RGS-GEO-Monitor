@@ -1,23 +1,30 @@
 # RGS GEO Monitor
 
-**An open-source AI Search Visibility Monitor for B2B Brands.**
+**A practical GEO workspace for tracking AI search visibility, reviewing answer evidence, and understanding cited sources for B2B brands.**  
+**面向 B2B 品牌的 GEO 工作台：跟踪 AI 搜索可见性、审核回答证据，并分析引用来源。**
 
-RGS GEO Monitor is an early-stage GEO workspace for organizing AI answer samples, measuring brand visibility in those samples, reviewing competitors, and tracing cited sources.
+RGS GEO Monitor is an open-source, early-stage workspace for organizing AI answer observations, measuring brand and competitor mentions in collected samples, managing reusable prompts, reviewing evidence, and tracing cited URLs. It is designed for teams that need a transparent, evidence-led workflow rather than an opaque visibility score.
 
-> **Current status:** Local functional MVP. The application uses Streamlit and SQLite. AI answers are entered manually or imported by an operator from an official API / authorized data provider. It does not autonomously crawl consumer AI platforms.
+RGS GEO Monitor 是一个开源的早期 GEO 工作台，用于整理 AI 回答样本、分析样本中的品牌与竞品提及、管理监测问题、审核回答证据以及追踪引用 URL。产品强调可追溯的数据与审核流程，而不是不可解释的单一可见性评分。
 
-## Frontend demo\n\nA standalone, responsive SaaS-style UI prototype is available in [`frontend/`](frontend/). Open `frontend/index.html` in a browser or run `python -m http.server 8080` from that directory. It includes interactive navigation, filters, sample dashboards, prompt library, competitor analysis, source intelligence, reports, and brand settings. All dashboard figures, brand examples, and evidence-review answers are illustrative mock data. Evidence-review actions are stored in the current browser only.\n\nA GitHub Actions workflow is included for GitHub Pages deployment. In repository Settings → Pages, select **GitHub Actions** as the build/deployment source; the workflow will publish the contents of `frontend/` after a matching push.\n\n## Product modules
+> **Project status / 项目状态**
+>
+> This repository currently contains a functional Streamlit + SQLite local MVP and a standalone SaaS-style frontend demo. The frontend's sample dashboards and simulated runs are illustrative only. The current app does not autonomously query consumer AI platforms. Real observations must be entered manually or collected through official APIs / explicitly authorized providers, with provenance retained.
+>
+> 当前仓库包含可运行的 Streamlit + SQLite 本地 MVP，以及独立的 SaaS 风格前端演示。前端仪表盘样本和模拟执行结果仅用于产品演示，当前版本不会自动请求消费级 AI 平台。真实观测数据应通过人工录入、官方 API 或明确授权的数据服务获取，并保留完整采集来源信息。
 
-- **Overview:** sample volume, brand mention rate, citation URL/domain counts, platform breakdown, and time trend.
-- **AI Monitoring:** capture, search, inspect, and delete original answer observations with provenance metadata.
-- **Prompt Library:** maintain reusable questions by intent, language, and priority; associate samples with saved prompts.
-- **Evidence Review:** extract literal brand/competitor matches and URLs, then store human-reviewed brand context, factual accuracy, competitor presentation, issue labels, and reviewer notes against each original observation.
-- **Competitive Intelligence:** compare literal brand/competitor mentions across the same observation set.
-- **Source Intelligence:** extract citation URLs and domains, with platform and prompt context.
-- **Report Center:** export observation evidence and source datasets as CSV / JSON.
-- **Workspace Settings:** manage projects, official website, brand aliases, competitors, and description.
+## What it includes / 功能模块
 
-## Quick start
+- **Visibility overview / 品牌可见性总览** — sample-based mention and citation indicators.
+- **AI answer monitoring / AI 回答监测** — searchable observations with platform and collection provenance.
+- **Prompt library / 问题库** — reusable questions organized by intent, language, priority, and project.
+- **Evidence review / 证据审核** — review brand context, factual accuracy, competitor presentation, and issue labels.
+- **Competitor intelligence / 竞品分析** — compare literal brand and competitor mentions within the same sample set.
+- **Citation intelligence / 引用来源分析** — inspect cited URLs and referring domains.
+- **Reports / 报告中心** — export observation and source datasets as CSV / JSON.
+- **Workspace management / 项目管理** — organize brand profiles, aliases, websites, and competitors.
+
+## Quick start / 快速开始
 
 Requires Python 3.10+.
 
@@ -27,49 +34,78 @@ cd RGS-GEO-Monitor
 python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The local SQLite database `geo_monitor.db` is created automatically. Existing local data from the first prototype is migrated into a default workspace when possible.
+The local SQLite database `geo_monitor.db` is created automatically.
 
-## Metric definitions
+本地 SQLite 数据库 `geo_monitor.db` 会在首次运行时自动创建。
 
-- **Brand mention rate:** observations containing the configured brand name or aliases divided by all observations in the selected dataset.
-- **Citation URLs:** URLs detected in answer text. This is not a measure of citation authority or ranking.
-- **Citation domains:** unique hostnames extracted from detected URLs.
-- **Competitor coverage:** observations containing a configured competitor name divided by all observations in the selected dataset.
+## Frontend demo / 前端演示
 
-Metrics are sample-based. They are not platform-wide recommendation rates, rankings, share of voice, or proof of business impact. Literal string matching may miss semantic mentions or create false positives.
+A standalone responsive interface is available in [`frontend/`](frontend/). Open `frontend/index.html` directly, or run a static server from that directory:
 
-## Data quality requirements
+```bash
+python -m http.server 8080
+```
 
-For useful comparisons, keep the prompt set, platform, model/search mode, region, language, account state, and collection method consistent. Store the full answer and original URL evidence. Clearly distinguish official API results from consumer-facing AI search results.
+The GitHub Pages deployment publishes the `frontend/` directory:  
+https://rohanyang.github.io/RGS-GEO-Monitor/
 
-## Architecture
+前端演示可独立运行，包含客户项目切换、监测问题管理、本地任务队列、模拟执行、证据审核及竞品分析。浏览器本地数据与 Streamlit / SQLite 数据目前尚未打通。
 
-- `app.py`: Streamlit UI and application workflows.
-- `db.py`: SQLite persistence, project/prompt/observation operations, and first-version schema migration.
-- `docs/ARCHITECTURE.md`: data model, collection provenance, and future production architecture.
+## Backend integration boundary / 后端接口预留
 
-## Roadmap
+The frontend remains static-first and continues to work without a backend. A small API client boundary is provided in `frontend/api-client.js`; set `window.RGS_API_BASE_URL` before loading it to enable requests. The endpoint contract and payload conventions are documented in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
 
-- [x] Project/workspace management
-- [x] Prompt library
-- [x] Manual observation capture and provenance
-- [x] Mention and citation extraction
-- [x] Competitor comparison and CSV/JSON exports
-- [x] Rule-based evidence extraction with persistent human review records
-- [ ] Semantic brand/entity matching with human review
-- [ ] Scheduled monitoring via official APIs / authorized providers
-- [ ] Multi-user authentication, role permissions, and cloud database
-- [ ] PDF client reports and alerting
-- [ ] Provider adapters and reproducible sampling batches
+前端采用静态优先策略：没有后端时仍可正常展示现有演示；后续可通过 `frontend/api-client.js` 接入服务端。正式配置 API 地址时，在加载该脚本前设置 `window.RGS_API_BASE_URL`。接口路径、数据结构和来源标记见 [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)。
 
-## Responsible collection
+The API client is an integration seam, not a deployed backend. No live API service, authentication, cloud database, or automatic AI-platform collection is included yet.
 
-Use official APIs or explicitly authorized collection methods. Respect platform terms, privacy requirements, access controls, and rate limits. Do not equate an API completion with a consumer AI search result unless the distinction is documented.
+该 API 客户端只是前后端衔接层，不代表后端服务已经部署。目前尚未包含线上 API、身份认证、云数据库或自动 AI 平台采集服务。
+
+## Metric definitions / 指标口径
+
+- **Brand mention rate / 品牌提及率:** observations containing the configured brand name or aliases divided by all observations in the selected sample.
+- **Citation URLs / 引用 URL 数:** URL strings detected in saved answers; not a measure of source authority.
+- **Citation domains / 引用域名数:** unique hostnames extracted from detected URLs.
+- **Competitor coverage / 竞品覆盖率:** observations containing a configured competitor string divided by all observations in the selected sample.
+
+All metrics are sample-based. They are not platform-wide recommendation rates, rankings, share of voice, or proof of business impact. Literal string matching can miss semantic mentions or create false positives.
+
+所有指标均基于当前已采集样本，不代表平台整体推荐率、排名、市场声量或业务效果。字面匹配可能遗漏语义提及，也可能产生误报。
+
+## Architecture / 技术架构
+
+- `app.py` — Streamlit UI and application workflows.
+- `db.py` — SQLite persistence and schema initialization.
+- `frontend/` — standalone HTML/CSS/JavaScript product demo.
+- `frontend/api-client.js` — optional, versioned REST API client boundary.
+- `docs/ARCHITECTURE.md` — product architecture and data principles.
+- `docs/API_CONTRACT.md` — proposed REST API contract for future backend integration.
+
+## Roadmap / 后续计划
+
+- [x] Local workspace and prompt management
+- [x] Manual observation capture and collection provenance
+- [x] Mention / citation extraction and competitor comparison
+- [x] Persistent evidence review in the local MVP
+- [x] Standalone frontend demo with project-specific sample data
+- [x] Frontend API integration boundary and endpoint contract
+- [ ] Connect frontend to a deployed API service
+- [ ] Authentication, organization tenancy, and role permissions
+- [ ] Scheduled collection through official APIs / authorized providers
+- [ ] Semantic entity matching with human review
+- [ ] Alerts, PDF reports, and audit logging
+
+## Responsible collection / 合规采集
+
+Use official APIs or explicitly authorized collection methods. Respect platform terms, privacy requirements, access controls, and rate limits. Do not present an API completion as a consumer-facing AI search result unless the distinction is explicit.
+
+请使用官方 API 或明确授权的采集方式，遵守平台条款、隐私要求、访问控制及速率限制。除非明确标注差异，不应将 API 文本生成结果包装成消费级 AI 搜索结果。
 
 ## License
 
