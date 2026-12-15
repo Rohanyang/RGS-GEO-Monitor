@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
 
-  const baseUrl = String(global.RGS_API_BASE_URL || "").replace(/\\/+$/, "");
+    const baseUrl = String(global.RGS_API_BASE_URL || "").replace(/\/+$/, "");
   const API_VERSION = "/api/v1";
 
   async function request(path, options = {}) {
