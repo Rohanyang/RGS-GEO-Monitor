@@ -130,3 +130,13 @@ body{min-width:320px}
 .brand-copy small{font-size:7px!important;letter-spacing:1.35px;line-height:1.5;}
 @media(max-width:900px){.brand{min-height:108px;padding:6px 10px 22px}.brand-logo{height:42px!important;max-height:42px}.brand-copy strong{font-size:17px!important}}
 @media(max-width:360px){.brand-logo{max-width:126px}}
+
+
+/* Brand lockup: give the mark a little more visual weight */
+.brand{gap:11px;min-height:128px;padding:9px 12px 27px}
+.brand-logo{height:51px!important;max-height:51px;max-width:168px}
+.brand-symbol{width:51px!important;height:51px!important;flex:0 0 51px;border-radius:14px;font-size:28px}
+.brand-copy strong{font-size:19px!important;letter-spacing:-.5px}
+.brand-copy small{font-size:7.5px!important;letter-spacing:1.45px}
+@media(max-width:900px){.brand{min-height:122px;padding:8px 10px 24px}.brand-logo{height:49px!important;max-height:49px}.brand-symbol{width:49px!important;height:49px!important;flex-basis:49px}.brand-copy strong{font-size:19px!important}}
+@media(max-width:360px){.brand-logo{max-width:140px}}
