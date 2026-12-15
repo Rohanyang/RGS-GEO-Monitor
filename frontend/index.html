@@ -14,9 +14,10 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="RGS GEO Monitor 首页">
-        <span class="brand-symbol">R</span>
-        <span class="brand-copy"><strong>RGS Monitor</strong><small>AI SEARCH INTELLIGENCE</small></span>
+      <a class="brand" href="https://rohanyang.com/" aria-label="ROHAN Growth Studio" target="_blank" rel="noreferrer">
+        <img class="brand-logo" src="https://rohanyang.com/rohan-logo-top.png" alt="ROHAN Growth Studio" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+        <span class="brand-symbol brand-fallback">R</span>
+        <span class="brand-copy"><strong>GEO Monitor</strong><small>BY ROHAN GROWTH STUDIO</small></span>
       </a>
       <div class="workspace-switch">
         <span class="overline">WORKSPACE</span>
@@ -35,11 +36,15 @@
           <button class="nav-item" data-view="competitors"><span class="nav-icon">⇄</span> 竞品分析</button>
           <button class="nav-item" data-view="sources"><span class="nav-icon">◎</span> 引用来源</button>
           <button class="nav-item" data-view="reports"><span class="nav-icon">▧</span> 报告中心</button>
+          <button class="nav-item" data-view="diagnosis"><span class="nav-icon">⌕</span> 合作前 · 品牌诊断</button>
         </nav>
       </div>
       <div class="nav-group settings-group">
         <span class="overline">项目管理</span>
         <nav class="main-nav">
+          <button class="nav-item" data-view="onboarding"><span class="nav-icon">＋</span> 合作后 · 项目启动</button>
+          <button class="nav-item" data-view="execution"><span class="nav-icon">▣</span> GEO 执行工作台</button>
+          <button class="nav-item" data-view="deliverables"><span class="nav-icon">▤</span> 客户交付物</button>
           <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> 品牌设置</button>
         </nav>
       </div>
@@ -217,9 +222,78 @@
         <section class="view" id="view-settings">
           <div class="page-heading"><div><div class="eyebrow">BRAND WORKSPACE</div><h1>品牌项目设置</h1><p>维护品牌基础信息，帮助系统更准确地识别品牌及相关实体。</p></div><button class="button button-primary" data-action="save-settings">保存设置</button></div>
           <section class="panel settings-panel"><h2>品牌资料</h2><p>基础信息用于组织监测项目与品牌识别规则。</p><div class="form-grid"><label>品牌 / 项目名称<input value="Nova Industrial" /></label><label>官方网站<input value="https://nova-industrial.com" /></label><label class="full">品牌别名<input value="Nova Industrial, Nova Tooling, Nova Precision" /></label><label class="full">品牌简介<textarea rows="4">Precision tooling and automotive stamping die manufacturer serving global OEM and Tier 1 suppliers.</textarea></label><label class="full">主要竞品<input value="PrecisionWorks, Atlas Manufacturing, MechaPro, Eastline Tooling" /></label></div></section>
-          <section class="panel settings-panel"><h2>监测配置</h2><p>选择希望持续观察的 AI 搜索平台。</p><div class="platform-checks"><label><input type="checkbox" checked /> ChatGPT</label><label><input type="checkbox" checked /> Gemini</label><label><input type="checkbox" checked /> Perplexity</label><label><input type="checkbox" checked /> DeepSeek</label><label><input type="checkbox" checked /> 豆包</label><label><input type="checkbox" /> Claude</label></div></section>
+          <section class="panel settings-panel"><h2>监测平台</h2><p>按市场与平台类型配置监测范围。平台接入状态为产品规划标识，当前原型不代表已连接官方 API。</p>
+            <div class="platform-group"><b>中国市场 · 国内 AI 助手</b><div class="platform-checks">
+              <label><input type="checkbox" checked /> DeepSeek</label><label><input type="checkbox" checked /> 豆包</label><label><input type="checkbox" checked /> 文心一言</label><label><input type="checkbox" checked /> Kimi</label><label><input type="checkbox" checked /> 通义千问</label><label><input type="checkbox" checked /> 腾讯元宝</label><label><input type="checkbox" /> 讯飞星火</label><label><input type="checkbox" /> 360 智脑</label><label><input type="checkbox" /> 智谱清言</label>
+            </div></div>
+            <div class="platform-group"><b>国际市场 · AI 搜索与助手</b><div class="platform-checks">
+              <label><input type="checkbox" checked /> ChatGPT</label><label><input type="checkbox" checked /> Gemini</label><label><input type="checkbox" checked /> Perplexity</label><label><input type="checkbox" /> Claude</label><label><input type="checkbox" /> Microsoft Copilot</label><label><input type="checkbox" /> Google AI Overviews</label><label><input type="checkbox" /> Grok</label>
+            </div></div>
+          </section>
         </section>
 
+        
+        <section class="view" id="view-diagnosis">
+          <div class="page-heading"><div><div class="eyebrow">PRE-SALES · BRAND AUDIT</div><h1>合作前 · 品牌机会诊断</h1><p>用于首次沟通、售前演示与合作提案。先建立基线，再讨论优化目标。</p></div><button class="button button-primary" data-action="create-diagnosis">＋ 新建诊断</button></div>
+          <div class="workflow-banner"><div><span class="workflow-step">01 / DISCOVER</span><h2>先回答一个问题：客户的品牌，AI 现在是怎么理解的？</h2><p>围绕品牌实体、核心产品、采购意图问题、竞品与引用信源形成一份可解释的诊断，而不是只展示一个总分。</p></div><span class="demo-label">示例客户 · 演示数据</span></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span>品牌被提及的问题占比</span><span class="metric-icon purple">◉</span></div><div class="metric-number">32<span>%</span></div><div class="metric-bottom">示例样本：50 个问题 × 4 个平台</div></article>
+            <article class="metric-card"><div class="metric-top"><span>竞品优先出现率</span><span class="metric-icon amber">⇄</span></div><div class="metric-number">46<span>%</span></div><div class="metric-bottom">竞品在答案中优先出现</div></article>
+            <article class="metric-card"><div class="metric-top"><span>品牌官网引用率</span><span class="metric-icon teal">↗</span></div><div class="metric-number">18<span>%</span></div><div class="metric-bottom">出现引用的回答样本占比</div></article>
+            <article class="metric-card"><div class="metric-top"><span>高优先级内容缺口</span><span class="metric-icon blue">▤</span></div><div class="metric-number">12</div><div class="metric-bottom">待建立或补强的主题</div></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel"><div class="panel-heading"><div><h2>售前诊断流程</h2><p>建议在客户首次沟通后 1–3 个工作日内完成</p></div></div><div class="step-list">
+              <div class="step-row"><span>01</span><div><b>品牌与业务信息收集</b><small>官网、产品目录、目标市场、核心卖点、目标客户与竞品</small></div><em>输入资料</em></div>
+              <div class="step-row"><span>02</span><div><b>建立 30–50 个代表性问题</b><small>品牌词、品类词、场景词、采购词、比较词与地域词</small></div><em>问题库</em></div>
+              <div class="step-row"><span>03</span><div><b>跨平台基线采样</b><small>国内与海外平台分别记录原始回答、品牌提及、推荐位置和引用链接</small></div><em>监测样本</em></div>
+              <div class="step-row"><span>04</span><div><b>竞品与信源差距分析</b><small>识别谁被推荐、为什么被推荐、AI 正在引用哪些来源</small></div><em>机会清单</em></div>
+              <div class="step-row"><span>05</span><div><b>输出诊断简报与合作建议</b><small>用问题、证据、优先级和预期交付物解释项目价值</small></div><em>售前交付</em></div>
+            </div></section>
+            <section class="panel"><div class="panel-heading"><div><h2>诊断报告应回答的问题</h2><p>管理层能看懂，执行人员能接着做</p></div></div><div class="checklist"><div>品牌是否被 AI 正确识别？</div><div>哪些高意图问题完全没有出现？</div><div>竞品在哪些问题中持续占据推荐位？</div><div>AI 引用官网、媒体、目录还是社交内容？</div><div>哪些事实存在错误、过期或张冠李戴？</div><div>接下来 30 天优先做什么，如何复测？</div></div><button class="button button-primary" data-view-link="onboarding">查看合作后项目启动流程 →</button></section>
+          </div>
+        </section>
+
+        <section class="view" id="view-onboarding">
+          <div class="page-heading"><div><div class="eyebrow">CLIENT ONBOARDING</div><h1>合作后 · 项目启动</h1><p>把售前诊断转化为可执行的客户项目，明确目标、范围、责任人与验收口径。</p></div><button class="button button-primary" data-action="save-onboarding">保存项目草案</button></div>
+          <div class="workflow-banner"><div><span class="workflow-step">02 / ONBOARD</span><h2>建立项目基线，避免“做了很多内容，却不知道有没有效果”</h2><p>每个项目必须明确监测范围、采样规则、目标问题、竞品集合、交付节奏与数据口径。</p></div><span class="demo-label">项目模板</span></div>
+          <section class="panel"><div class="panel-heading"><div><h2>项目启动清单</h2><p>以下为建议的标准启动资料，可按客户实际情况调整。</p></div><span class="status status-warn">待客户确认</span></div><div class="onboarding-grid">
+            <label>客户 / 品牌名称<input value="Nova Industrial" /></label><label>官网域名<input value="https://nova-industrial.com" /></label><label>目标市场<select><option>中国 + 北美 + 欧洲</option><option>中国市场</option><option>海外市场</option></select></label><label>项目周期<select><option>首期 90 天</option><option>30 天试点</option><option>6 个月</option></select></label>
+            <label class="wide">核心产品与服务<input value="汽车冲压模具、检具、自动化工装" /></label><label class="wide">目标客户与采购角色<input value="汽车 OEM / Tier 1；采购、工程、项目质量团队" /></label><label class="wide">竞品名单<input value="竞品 A、竞品 B、竞品 C（需客户确认）" /></label><label class="wide">客户需提供的资料<textarea rows="3">公司介绍、产品目录、技术参数、认证资质、典型案例、常见问题、销售区域与品牌别名。</textarea></label>
+          </div></section>
+          <div class="dashboard-grid">
+            <section class="panel"><div class="panel-heading"><div><h2>双方职责与协作机制</h2><p>避免资料收集与审核责任不清</p></div></div><div class="step-list">
+              <div class="step-row"><span>RGS</span><div><b>监测设计与分析</b><small>问题库、平台采样、数据归档、竞品与信源分析</small></div><em>执行方</em></div>
+              <div class="step-row"><span>客户</span><div><b>事实资料与专业审核</b><small>产品信息、参数、案例授权、技术事实与内容审批</small></div><em>配合方</em></div>
+              <div class="step-row"><span>双方</span><div><b>每周同步与阶段复盘</b><small>确认优先级、审核内容、讨论异常与下一轮实验</small></div><em>协作机制</em></div>
+            </div></section>
+            <section class="panel"><div class="panel-heading"><div><h2>首期项目建议交付</h2></div></div><div class="deliverable-list"><div><b>01</b><span>品牌实体与事实资料表</span><small>一次性建立</small></div><div><b>02</b><span>问题库与监测方案</span><small>30–100 个问题</small></div><div><b>03</b><span>初始可见性基线报告</span><small>启动阶段</small></div><div><b>04</b><span>内容与信源优化计划</span><small>月度更新</small></div><div><b>05</b><span>月度复测与总结报告</span><small>每月交付</small></div></div></section>
+          </div>
+        </section>
+
+        <section class="view" id="view-execution">
+          <div class="page-heading"><div><div class="eyebrow">GEO DELIVERY WORKBENCH</div><h1>GEO 执行工作台</h1><p>把监测洞察转化为具体任务：谁来做、做什么、依据是什么、如何验收。</p></div><button class="button button-primary" data-action="new-task">＋ 新建优化任务</button></div>
+          <div class="workflow-banner"><div><span class="workflow-step">03 / EXECUTE</span><h2>监测 → 诊断 → 优化 → 发布 → 复测</h2><p>GEO 不是单纯堆文章。重点是让品牌实体、产品事实、第三方信源与用户问题形成一致、可验证的答案基础。</p></div><span class="demo-label">任务看板 · 示例</span></div>
+          <div class="kanban-grid">
+            <section class="kanban-col"><h3>待处理 <span>03</span></h3><article class="task-card"><small>内容策略</small><b>补充汽车冲压模具选型指南</b><p>覆盖 8 个高意图采购问题</p><footer>RGS 内容组 · 高优先级</footer></article><article class="task-card"><small>事实校验</small><b>统一品牌产能与设备参数</b><p>核实官网与产品目录信息差异</p><footer>客户技术负责人 · 高优先级</footer></article></section>
+            <section class="kanban-col"><h3>进行中 <span>02</span></h3><article class="task-card"><small>信源建设</small><b>完善 LinkedIn 公司资料与案例</b><p>补充工艺、行业、服务区域信息</p><footer>RGS · 普通优先级</footer></article><article class="task-card"><small>站内优化</small><b>建立 FAQ 与产品实体关联</b><p>FAQ Schema、产品页内链与事实一致性</p><footer>RGS · 普通优先级</footer></article></section>
+            <section class="kanban-col"><h3>待验收 <span>01</span></h3><article class="task-card"><small>内容发布</small><b>发布英文技术案例页</b><p>待客户确认最终技术细节与授权</p><footer>客户审核 · 本周</footer></article></section>
+            <section class="kanban-col"><h3>已完成 <span>04</span></h3><article class="task-card done"><small>监测基线</small><b>首轮 40 个问题采样</b><p>原始回答与引用链接已归档</p><footer>示例项目 · 已完成</footer></article><article class="task-card done"><small>问题研究</small><b>完成核心采购问题分类</b><p>品牌词 / 品类词 / 比较词 / 场景词</p><footer>示例项目 · 已完成</footer></article></section>
+          </div>
+          <section class="panel" style="margin-top:15px"><div class="panel-heading"><div><h2>标准工作循环与验收标准</h2><p>每项优化都要对应可追踪的证据</p></div></div><div class="cycle-grid"><div><b>监测</b><small>固定问题、平台、地区、语言、采样日期</small></div><div><b>诊断</b><small>提及、推荐位置、事实准确性、引用来源</small></div><div><b>优化</b><small>补充事实、内容结构、站内实体与第三方信源</small></div><div><b>发布</b><small>记录 URL、发布时间、版本与审核人</small></div><div><b>复测</b><small>相同条件重采样，比较变化并解释波动</small></div></div></section>
+        </section>
+
+        <section class="view" id="view-deliverables">
+          <div class="page-heading"><div><div class="eyebrow">CLIENT DELIVERABLES</div><h1>客户交付物</h1><p>把后台工作变成客户能理解、能审核、能用于决策的成果。</p></div><button class="button button-primary" data-action="new-deliverable">＋ 新建交付记录</button></div>
+          <div class="deliverable-grid">
+            <article class="deliverable-card"><span>01 · AUDIT</span><h3>品牌 GEO 基线诊断报告</h3><p>平台覆盖、问题样本、品牌提及、竞品对比、引用来源与事实错误清单。</p><small>建议：项目启动后 5 个工作日</small><button data-action="preview-deliverable">预览交付结构 →</button></article>
+            <article class="deliverable-card"><span>02 · STRATEGY</span><h3>问题库与内容策略表</h3><p>按用户意图分层的问题、目标平台、优先级、对应页面与内容建议。</p><small>建议：首周确认，之后滚动更新</small><button data-action="preview-deliverable">预览交付结构 →</button></article>
+            <article class="deliverable-card"><span>03 · CONTENT</span><h3>内容与信源优化记录</h3><p>页面 URL、内容变更、事实依据、发布渠道、审核状态与复测关联。</p><small>建议：每周更新</small><button data-action="preview-deliverable">预览交付结构 →</button></article>
+            <article class="deliverable-card"><span>04 · MONITORING</span><h3>月度 AI 可见性监测报告</h3><p>按平台、问题簇与竞品拆分的趋势、样本变化、代表性回答与引用证据。</p><small>建议：每月固定周期</small><button data-action="preview-deliverable">预览交付结构 →</button></article>
+            <article class="deliverable-card"><span>05 · ACTION PLAN</span><h3>下阶段优化路线图</h3><p>按影响、工作量与证据强度排序的 30 天行动计划和责任分工。</p><small>建议：月度复盘后</small><button data-action="preview-deliverable">预览交付结构 →</button></article>
+          </div>
+          <section class="panel" style="margin-top:15px"><div class="panel-heading"><div><h2>月度报告建议结构</h2><p>避免只报一个可见性百分比</p></div></div><div class="checklist"><div>执行摘要：本月目标、完成事项、关键变化</div><div>方法说明：平台、问题集、样本量、地区、语言、采样日期</div><div>核心指标：提及率、推荐率、引用率、事实准确率</div><div>平台与问题簇拆分：哪些平台/意图有提升或下降</div><div>代表性原始回答：附截图或文本、引用 URL、时间戳</div><div>行动复盘：已完成优化、未完成原因、下月优先级</div></div></section>
+        </section>
         <footer class="page-footer"><span>© 2026 ROHAN Growth Studio</span><span>RGS GEO Monitor <i>·</i> AI Search Intelligence</span></footer>
       </div>
     </main>
