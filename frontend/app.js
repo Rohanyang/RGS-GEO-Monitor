@@ -326,18 +326,19 @@ function renderCompetitorTable(id){
  const position=document.getElementById("competitorPositionFilter")?.value||"all";
  const currentRate=Number(d.mention);
  const entries=[{name:d.name,rate:currentRate,current:true},...d.competitors.map((name,i)=>({name,rate:Number(d.competitorRates[i]),current:false}))];
- const visible=entries.filter(item=>{
+ const ranked=entries.sort((a,b)=>b.rate-a.rate).map((item,index)=>({...item,rank:index+1}));
+ const visible=ranked.filter(item=>{
   const delta=item.rate-currentRate;
   const matchesName=!query||item.name.toLowerCase().includes(query);
   const matchesPosition=position==="all"||(position==="ahead"&&delta>0)||(position==="behind"&&delta<0);
   return matchesName&&matchesPosition;
- }).sort((a,b)=>b.rate-a.rate);
- body.innerHTML=visible.map((item,index)=>{
+ });
+ body.innerHTML=visible.map(item=>{
   const delta=item.rate-currentRate;
   const deltaText=item.current?"—":(delta>0?"+":"")+delta.toFixed(1)+" 个百分点";
   const status=item.current?"当前品牌":delta>0?"高于当前品牌":"低于当前品牌";
   const statusClass=item.current?"status-neutral":delta>0?"status-warn":"status-good";
-  return '<tr><td>'+(index+1)+'</td><td><b>'+item.name+'</b>'+(item.current?'<small>当前项目</small>':'')+'</td><td><strong>'+item.rate.toFixed(1)+'%</strong></td><td>'+deltaText+'</td><td><span class="status '+statusClass+'">'+status+'</span></td></tr>';
+  return '<tr><td>'+item.rank+'</td><td><b>'+item.name+'</b>'+(item.current?'<small>当前项目</small>':'')+'</td><td><strong>'+item.rate.toFixed(1)+'%</strong></td><td>'+deltaText+'</td><td><span class="status '+statusClass+'">'+status+'</span></td></tr>';
  }).join("");
  if(!visible.length)body.innerHTML='<tr><td colspan="5" class="empty-state">没有符合条件的品牌</td></tr>';
 }
