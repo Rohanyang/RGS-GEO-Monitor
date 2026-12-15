@@ -34,7 +34,19 @@ const search=document.getElementById("monitorSearch");if(search)search.addEventL
 
 
 let activeClient="nova";
-document.getElementById("workspaceButton").addEventListener("click",()=>showView("projects"));
+const workspaceButton=document.getElementById("workspaceButton");
+const workspaceMenu=document.getElementById("workspaceMenu");
+workspaceButton.addEventListener("click",()=>{
+ const open=workspaceMenu.hidden;
+ workspaceMenu.hidden=!open;
+ workspaceButton.setAttribute("aria-expanded",String(open));
+});
+document.addEventListener("click",e=>{
+ if(!e.target.closest(".workspace-switch")){
+  workspaceMenu.hidden=true;
+  workspaceButton.setAttribute("aria-expanded","false");
+ }
+});
 const clientSearch=document.getElementById("clientSearch");
 if(clientSearch)clientSearch.addEventListener("input",()=>{
  const q=clientSearch.value.trim().toLowerCase();
@@ -84,6 +96,10 @@ applyClientContext("nova",false);
 document.querySelectorAll("[data-client-select],[data-project-open]").forEach(button=>button.addEventListener("click",()=>{
  const id=button.dataset.clientSelect||button.dataset.projectOpen;
  applyClientContext(id);
+ if(button.hasAttribute("data-client-select")){
+  workspaceMenu.hidden=true;
+  workspaceButton.setAttribute("aria-expanded","false");
+ }
  if(button.hasAttribute("data-project-open"))showView("overview");
 }));
 document.getElementById("switchClientContext")?.addEventListener("click",()=>showView("projects"));
