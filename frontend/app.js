@@ -9,26 +9,98 @@ navItems.forEach(item=>item.addEventListener("click",()=>showView(item.dataset.v
 document.querySelectorAll("[data-view-link]").forEach(el=>el.addEventListener("click",()=>showView(el.dataset.viewLink)));
 document.getElementById("mobileMenu").addEventListener("click",()=>document.querySelector(".sidebar").classList.toggle("open"));
 const modal=document.getElementById("modal");
-function openModal(title="创建监测任务",description="交互式前端演示：后续接入采集服务后，这里将创建真实任务。"){document.getElementById("modalTitle").textContent=title;document.getElementById("modalDescription").textContent=description;modal.classList.add("open")}
-function closeModal(){modal.classList.remove("open")}
-document.getElementById("modalClose").addEventListener("click",closeModal);document.getElementById("modalCancel").addEventListener("click",closeModal);
-modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-const actions={
-"new-sample":["创建监测任务","定义要持续追踪的问题、平台、语言与采样频率。"],
-"add-prompt":["添加监测问题","将问题加入固定问题库，后续按相同条件重复采样。"],
-"generate-report":["生成分析报告","汇总监测范围、样本量、品牌提及、竞品表现、引用证据与行动建议。"],
-"detail":["监测样本详情","真实版本应展示原始回答、命中片段、引用 URL、模型版本、地区与采样时间。"],
-"create-diagnosis":["新建品牌诊断","输入客户官网、品牌别名、产品类别与目标市场，创建售前诊断项目。"],
-"new-task":["新建优化任务","为任务指定问题簇、证据来源、负责人、优先级、目标 URL 与验收条件。"],
-"new-deliverable":["新建交付记录","登记交付物版本、客户审核状态、交付日期与关联项目。"],
-"preview-deliverable":["交付物结构预览","正式交付应包含方法说明、样本明细、证据链接、结论与下一步行动。"]
-};
-Object.entries(actions).forEach(([key,value])=>document.querySelectorAll(`[data-action="${key}"]`).forEach(el=>el.addEventListener("click",()=>openModal(value[0],value[1]))));
-document.querySelectorAll('[data-action="download-demo"]').forEach(el=>el.addEventListener("click",()=>toast("演示模式：真实报告导出将在数据层接入后启用。")));
-document.querySelectorAll('[data-action="save-settings"]').forEach(el=>el.addEventListener("click",()=>toast("演示模式：平台勾选与品牌资料尚未写入数据库。")));
+const modalQuestion=document.getElementById("modalQuestion");
+const modalSubmit=document.getElementById("modalSubmit");
+let modalMode="info";
+function setModalMode(mode,title,description,submitLabel=""){
+ modalMode=mode;
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalDescription").textContent=description;
+ modalQuestion.value="";
+ modalQuestion.closest(".modal-label").hidden=mode!=="prompt";
+ document.querySelector(".modal-two").hidden=mode!=="prompt";
+ modalSubmit.hidden=mode!=="prompt";
+ modalSubmit.textContent=submitLabel||"保存";
+ modal.classList.add("open");
+}
+function openModal(title="信息",description=""){setModalMode("info",title,description)}
+function closeModal(){modal.classList.remove("open");modalMode="info"}
+function openPermission(feature,reason){
+ setModalMode("permission","功能权限说明",reason||"该能力需要连接真实数据服务或启用相应权限。当前演示版不会伪造执行结果。");
+ document.getElementById("modalTitle").textContent="功能暂未开放";
+ const desc=document.getElementById("modalDescription");
+ desc.innerHTML='<strong>'+feature+'</strong><br>'+ (reason||"当前为前端演示版本，尚未连接真实服务。") +'<br><br>后续接入后端后，可在不改变当前页面结构的情况下启用此能力。';
+}
+document.getElementById("modalClose").addEventListener("click",closeModal);
+document.getElementById("modalCancel").addEventListener("click",closeModal);
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+function promptStorageKey(){return "rgs-geo-prompts-"+activeClient}
+function readPrompts(){
+ try{const saved=JSON.parse(localStorage.getItem(promptStorageKey())||"null");if(Array.isArray(saved))return saved}catch(e){}
+ return [
+  {q:"Who are reliable automotive stamping die suppliers in China?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},
+  {q:"中国精密冲压模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},
+  {q:"How to evaluate a progressive die manufacturer?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},
+  {q:"汽车冲压模具的精度和寿命如何判断？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}
+ ];
+}
+function writePrompts(items){try{localStorage.setItem(promptStorageKey(),JSON.stringify(items));return true}catch(e){toast("浏览器存储不可用，问题未能保存。");return false}}
+function renderPrompts(){
+ const body=document.getElementById("promptTableBody");if(!body)return;
+ const items=readPrompts(),q=(document.getElementById("promptSearch")?.value||"").trim().toLowerCase();
+ const intent=document.getElementById("promptIntentFilter")?.value||"全部意图";
+ const lang=document.getElementById("promptLanguageFilter")?.value||"全部语言";
+ const visible=items.filter(x=>(!q||(x.q+" "+x.intent).toLowerCase().includes(q))&&(intent==="全部意图"||x.intent===intent)&&(lang==="全部语言"||x.lang===lang));
+ body.innerHTML=visible.map(x=>'<tr><td><b></b></td><td></td><td></td><td><span class="priority '+(x.priority==="高"?"high":"medium")+'">'+x.priority+'</span></td><td>'+ (x.date||"刚刚") +'</td><td><span class="status '+(x.status==="监测中"?"status-good":"status-neutral")+'">'+x.status+'</span></td></tr>').join("");
+ [...body.querySelectorAll("tr")].forEach((tr,i)=>{const item=visible[i];tr.children[0].querySelector("b").textContent=item.q;tr.children[1].textContent=item.intent;tr.children[2].textContent=item.lang;});
+ const total=document.querySelector("[data-prompt-total]"),high=document.querySelector("[data-prompt-high]"),active=document.querySelector("[data-prompt-active]");
+ if(total)total.textContent=items.length;if(high)high.textContent=items.filter(x=>x.priority==="高").length;if(active)active.textContent=items.filter(x=>x.status==="监测中").length;
+}
+function startAddPrompt(){
+ setModalMode("prompt","添加监测问题","新增问题会保存到当前客户的浏览器本地问题库。当前版本不会自动提交给 AI 平台执行采样。","保存问题");
+}
+document.querySelectorAll('[data-action="add-prompt"]').forEach(el=>el.addEventListener("click",startAddPrompt));
+document.querySelectorAll('[data-action="new-sample"]').forEach(el=>el.addEventListener("click",()=>openPermission("跨平台 AI 实时采样","创建任务需要真实模型 API、采样队列、调用额度与运行日志。当前演示版仅展示任务配置流程，不会发送真实请求。")));
+document.querySelectorAll('[data-action="generate-report"],[data-action="download-demo"]').forEach(el=>el.addEventListener("click",()=>openPermission("自动报告生成与文件导出","报告生成依赖真实监测结果、证据链接和数据快照。当前历史报告为界面示例，不能作为真实客户报告下载。")));
+document.querySelectorAll('[data-action="new-task"]').forEach(el=>el.addEventListener("click",()=>openPermission("GEO 优化任务协作","任务分派、负责人、状态流转与验收记录需要项目数据库和团队权限。")));
+document.querySelectorAll('[data-action="new-deliverable"],[data-action="create-diagnosis"],[data-action="add-client"]').forEach(el=>el.addEventListener("click",()=>openPermission("客户项目与交付管理","多客户数据隔离、诊断记录和交付物版本管理需要后端项目空间。当前演示数据不会被当作真实客户档案。")));
+document.querySelectorAll('[data-action="detail"]').forEach(el=>el.addEventListener("click",()=>openModal("监测样本详情","当前列表为演示样本。真实版本会展示原始回答、命中片段、引用 URL、模型版本、地区与采样时间。")));
+document.querySelectorAll('[data-action="preview-deliverable"]').forEach(el=>el.addEventListener("click",()=>openModal("交付物结构预览","标准交付结构：监测范围与方法、问题与平台样本明细、品牌提及与推荐位置、竞品对比、引用证据、事实错误清单、优先级建议与复测计划。")));
 document.querySelectorAll('[data-action="save-onboarding"]').forEach(el=>el.addEventListener("click",()=>{saveOnboardingDraft();toast("项目草案已保存到当前浏览器。更换设备或清理浏览器数据后不会自动同步。")}));
 document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboarding .onboarding-grid select,#view-onboarding .onboarding-grid textarea").forEach(el=>{el.addEventListener("input",saveOnboardingDraft);el.addEventListener("change",saveOnboardingDraft)});
-document.getElementById("modalSubmit").addEventListener("click",()=>{const q=document.getElementById("modalQuestion").value.trim();if(!q){toast("请先填写问题或任务名称");return}closeModal();document.getElementById("modalQuestion").value="";toast("演示记录已创建；真实任务调度与采集尚未接入。")});
+modalSubmit.addEventListener("click",()=>{
+ if(modalMode!=="prompt")return;
+ const q=modalQuestion.value.trim();if(!q){toast("请先填写监测问题");modalQuestion.focus();return}
+ const items=readPrompts();if(items.some(x=>x.q.toLowerCase()===q.toLowerCase())){toast("问题库中已存在相同问题");return}
+ const intent=document.getElementById("promptIntentFilter")?.value;
+ items.unshift({q,intent:intent&&intent!=="全部意图"?intent:"品牌认知",lang:/[\\u4e00-\\u9fff]/.test(q)?"中文":"English",priority:"中",status:"待监测",date:"刚刚"});
+ if(writePrompts(items)){closeModal();renderPrompts();toast("问题已添加到当前客户的问题库。")}
+});
+["promptSearch","promptIntentFilter","promptLanguageFilter"].forEach(id=>document.getElementById(id)?.addEventListener("input",renderPrompts));
+["promptIntentFilter","promptLanguageFilter"].forEach(id=>document.getElementById(id)?.addEventListener("change",renderPrompts));
+document.querySelectorAll('[data-action="save-settings"]').forEach(el=>el.addEventListener("click",()=>{
+ const fields=[...document.querySelectorAll("#view-settings .form-grid input,#view-settings .form-grid textarea")].map(x=>x.value);
+ const platforms=[...document.querySelectorAll("#view-settings .platform-checks input")].map(x=>x.checked);
+ try{localStorage.setItem("rgs-geo-settings-"+activeClient,JSON.stringify({fields,platforms}));toast("品牌资料与平台选择已保存到当前浏览器。")}catch(e){toast("浏览器存储不可用，设置未能保存。")}
+}));
+function restoreSettings(){
+ try{const saved=JSON.parse(localStorage.getItem("rgs-geo-settings-"+activeClient)||"null");if(!saved)return;
+ const fields=[...document.querySelectorAll("#view-settings .form-grid input,#view-settings .form-grid textarea")];
+ fields.forEach((x,i)=>{if(saved.fields?.[i]!==undefined)x.value=saved.fields[i]});
+ document.querySelectorAll("#view-settings .platform-checks input").forEach((x,i)=>{if(saved.platforms?.[i]!==undefined)x.checked=saved.platforms[i]});
+ }catch(e){}
+}
+function exportTableCsv(tableId){
+ const table=document.getElementById(tableId);if(!table){toast("当前页面没有可导出的表格");return}
+ const rows=[...table.querySelectorAll("tr")].filter(r=>!r.hidden).map(r=>[...r.children].map(cell=>'"'+cell.innerText.replace(/\s+/g," ").replace(/"/g,'""')+'"').join(","));
+ if(rows.length<2){toast("当前没有可导出的记录");return}
+ const blob=new Blob(["\\ufeff"+rows.join("\\r\\n")],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="rgs-geo-"+activeClient+"-"+tableId+".csv";a.click();URL.revokeObjectURL(url);toast("CSV 已导出。");
+}
+document.querySelectorAll('[data-action="export-csv"]').forEach(el=>el.addEventListener("click",()=>exportTableCsv(el.dataset.exportTable)));
+renderPrompts();
 document.getElementById("dateFilter").addEventListener("change",e=>{const range=document.getElementById("trendRange");if(range)range.value=e.target.value;renderClientTrends(activeClient,e.target.value);});
 document.getElementById("trendRange").addEventListener("change",e=>{const filter=document.getElementById("dateFilter");if(filter)filter.value=e.target.value;renderClientTrends(activeClient,e.target.value);});
 const search=document.getElementById("monitorSearch");if(search)search.addEventListener("input",()=>{const q=search.value.toLowerCase();document.querySelectorAll("#monitorTable tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(q)?"":"none")});
