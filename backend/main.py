@@ -167,7 +167,7 @@ def create_project(payload: ProjectCreate) -> dict:
                 (id, name, website, aliases, competitors, description, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (project_id, payload.name.strip(), payload.website.strip(),
-                 "\\n".join(payload.aliases), "\\n".join(payload.competitors),
+                 "\n".join(payload.aliases), "\n".join(payload.competitors),
                  payload.description.strip(), now, now),
             )
         except sqlite3.IntegrityError as exc:
@@ -194,7 +194,7 @@ def update_project(project_id: str, payload: ProjectPatch) -> dict:
         changes["name"] = changes["name"].strip()
     for field in ("aliases", "competitors"):
         if field in changes and changes[field] is not None:
-            changes[field] = "\\n".join(changes[field])
+            changes[field] = "\n".join(changes[field])
     now = utc_now()
     assignments = ", ".join(f"{key}=?" for key in changes)
     values = list(changes.values()) + [now, project_id]
