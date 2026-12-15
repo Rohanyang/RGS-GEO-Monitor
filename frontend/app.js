@@ -64,8 +64,8 @@ function renderPrompts(){
 function renderPromptQueue(){
  const body=document.getElementById("promptQueueBody");if(!body)return;
  const tasks=readPromptTasks();
- body.innerHTML=tasks.map(t=>'<tr><td><b>'+escapeEvidence(t.question)+'</b><small>'+escapeEvidence(t.intent)+'</small></td><td>'+escapeEvidence(t.platform==="all"?"全部已启用平台":t.platform)+'</td><td>'+escapeEvidence(t.createdAt)+'</td><td><span class="status '+(t.status==="已完成"?"status-good":t.status==="已暂停"?"status-neutral":"status-warn")+'">'+escapeEvidence(t.status)+'</span></td><td><div class="prompt-row-actions">'+(t.status==="待执行"?'<button data-task-action="pause" data-task-id="'+escapeEvidence(t.id)+'">暂停</button>':t.status==="已暂停"?'<button data-task-action="resume" data-task-id="'+escapeEvidence(t.id)+'">恢复</button>':'')+'<button data-task-action="done" data-task-id="'+escapeEvidence(t.id)+'">标记完成</button><button data-task-action="remove" data-task-id="'+escapeEvidence(t.id)+'">移除</button></div></td></tr>').join("");
- if(!tasks.length)body.innerHTML='<tr><td colspan="5" class="empty-state">还没有监测任务。可从上方问题库点击「加入队列」。</td></tr>';
+ body.innerHTML=tasks.map(t=>'<tr><td><b>'+escapeEvidence(t.question)+'</b><small>'+escapeEvidence(t.intent)+'</small></td><td>'+escapeEvidence(t.platform==="all"?"全部已启用平台":t.platform)+'</td><td>'+escapeEvidence(t.createdAt)+'</td><td>'+Number(t.runCount||0)+'</td><td>'+escapeEvidence(t.lastRunAt||"尚未执行")+'</td><td><span class="status '+(t.status==="已完成"?"status-good":t.status==="已暂停"?"status-neutral":"status-warn")+'">'+escapeEvidence(t.status)+'</span></td><td><div class="prompt-row-actions">'+(t.status==="已暂停"?'<button data-task-action="resume" data-task-id="'+escapeEvidence(t.id)+'">恢复</button>':t.status==="待执行"?'<button data-task-action="pause" data-task-id="'+escapeEvidence(t.id)+'">暂停</button>':'')+(t.status!=="已暂停"?'<button data-task-action="run" data-task-id="'+escapeEvidence(t.id)+'">'+(Number(t.runCount||0)>0?"再次模拟":"模拟执行")+'</button>':'')+'<button data-task-action="remove" data-task-id="'+escapeEvidence(t.id)+'">移除</button></div></td></tr>').join("");
+ if(!tasks.length)body.innerHTML='<tr><td colspan="7" class="empty-state">还没有监测任务。可从上方问题库点击「加入队列」。</td></tr>';
 }
 let editingPromptId=null;
 function startAddPrompt(){
@@ -97,7 +97,15 @@ document.getElementById("promptQueueBody")?.addEventListener("click",event=>{
  if(action==="remove"){writePromptTasks(tasks.filter(x=>x.id!==task.id))}
  else if(action==="pause")task.status="已暂停";
  else if(action==="resume")task.status="待执行";
- else if(action==="done")task.status="已完成";
+ else if(action==="run"){
+  const now=new Date(),stamp=now.toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+  const platform=task.platform==="all"?"ChatGPT":task.platform;
+  const runId="SIM-"+activeClient.toUpperCase()+"-"+Date.now();
+  const demoRecord={id:runId,taskId:task.id,promptId:task.promptId,platform,date:stamp,intent:task.intent+" · 演示执行",question:task.question,answer:"【演示数据｜非真实 AI 平台采样】这是一条由 GEO Monitor 本地演示执行器生成的占位记录。当前版本没有向 "+platform+" 发送请求，也没有获取该平台的真实回答。接入官方 API 或合规采样服务后，此处将替换为真实回答、引用链接与采样元数据。",demo:true};
+  const records=readEvidenceRuns();records.unshift(demoRecord);writeEvidenceRuns(records);
+  task.status="已完成";task.runCount=Number(task.runCount||0)+1;task.lastRunAt=stamp;task.latestRunId=runId;task.lastError="";
+  writePromptTasks(tasks);renderPrompts();toast("已生成明确标记的本地演示记录，可前往 AI 回答监测或证据审核查看。");return;
+ }
  writePromptTasks(tasks);renderPrompts();toast("任务队列已更新。");
 });
 document.querySelectorAll('[data-action="new-sample"]').forEach(el=>el.addEventListener("click",()=>openPermission("跨平台 AI 实时采样","创建任务需要真实模型 API、采样队列、调用额度与运行日志。当前演示版仅展示任务配置流程，不会发送真实请求。")));
@@ -210,7 +218,11 @@ const evidenceCompetitorOptions=["未出现竞品","竞品被提及","竞品获�
 const evidenceIssueOptions=["无明显问题","品牌信息错误","产品参数错误","能力/资质夸大","竞品占位","引用来源不可靠","其他"];
 let selectedEvidenceId=null;
 function evidenceKey(){return "rgs-geo-evidence-reviews-"+activeClient}
-function evidenceRecords(){return evidenceSeed[activeClient]||evidenceSeed.nova}
+function evidenceRunKey(){return "rgs-geo-evidence-runs-"+activeClient}
+function readEvidenceRuns(){try{const v=JSON.parse(readStored(evidenceRunKey(),"[]"));return Array.isArray(v)?v:[]}catch(e){return []}}
+function writeEvidenceRuns(records){writeStored(evidenceRunKey(),JSON.stringify(records))}
+function evidenceRecords(){return [...(evidenceSeed[activeClient]||evidenceSeed.nova),...readEvidenceRuns()]}
+
 function readEvidenceReviews(){try{return JSON.parse(readStored(evidenceKey(),"{}"))||{}}catch(e){return {}}}
 function escapeEvidence(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function evidenceSignals(record){
