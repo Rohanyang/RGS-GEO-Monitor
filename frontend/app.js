@@ -37,52 +37,69 @@ modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 
 function promptStorageKey(){return "rgs-geo-prompts-"+activeClient}
+function taskStorageKey(){return "rgs-geo-monitor-tasks-"+activeClient}
 function readPrompts(){
- try{const saved=JSON.parse(localStorage.getItem(promptStorageKey())||"null");if(Array.isArray(saved))return saved}catch(e){}
+ try{const saved=JSON.parse(localStorage.getItem(promptStorageKey())||"null");if(Array.isArray(saved))return saved.map((x,i)=>({...x,id:x.id||("legacy-"+activeClient+"-"+i)}))}catch(e){}
  const samples={
-  nova:[
-   {q:"Who are reliable automotive stamping die suppliers in China?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},
-   {q:"中国精密冲压模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},
-   {q:"How to evaluate a progressive die manufacturer?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},
-   {q:"汽车冲压模具的精度和寿命如何判断？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}
-  ],
-  everbright:[
-   {q:"Who supplies precision metal stamping components for automotive OEMs?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},
-   {q:"精密金属冲压件加工厂如何选择？",intent:"采购决策",lang:"中文",priority:"高",status:"监测中"},
-   {q:"What tolerances can precision metal components achieve?",intent:"产品能力",lang:"English",priority:"中",status:"监测中"},
-   {q:"东南亚市场有哪些可靠的金属零部件供应商？",intent:"品类推荐",lang:"中文",priority:"中",status:"监测中"}
-  ],
-  mechatek:[
-   {q:"Best industrial automation system integrators in Europe",intent:"品类推荐",lang:"English",priority:"高",status:"监测中"},
-   {q:"欧洲工业自动化设备供应商如何评估？",intent:"供应商筛选",lang:"中文",priority:"高",status:"监测中"},
-   {q:"How to compare motion control and factory automation solutions?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},
-   {q:"工业自动化设备的系统兼容性怎么看？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}
-  ],
-  northstar:[
-   {q:"Recommended precision mold makers in Japan and China",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},
-   {q:"日本精密模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},
-   {q:"How to assess precision tooling quality for export projects?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},
-   {q:"精密模具加工精度与交付周期如何评估？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}
-  ]
+  nova:[{q:"Who are reliable automotive stamping die suppliers in China?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},{q:"中国精密冲压模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},{q:"How to evaluate a progressive die manufacturer?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},{q:"汽车冲压模具的精度和寿命如何判断？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}],
+  everbright:[{q:"Who supplies precision metal stamping components for automotive OEMs?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},{q:"精密金属冲压件加工厂如何选择？",intent:"采购决策",lang:"中文",priority:"高",status:"监测中"},{q:"What tolerances can precision metal components achieve?",intent:"产品能力",lang:"English",priority:"中",status:"监测中"},{q:"东南亚市场有哪些可靠的金属零部件供应商？",intent:"品类推荐",lang:"中文",priority:"中",status:"监测中"}],
+  mechatek:[{q:"Best industrial automation system integrators in Europe",intent:"品类推荐",lang:"English",priority:"高",status:"监测中"},{q:"欧洲工业自动化设备供应商如何评估？",intent:"供应商筛选",lang:"中文",priority:"高",status:"监测中"},{q:"How to compare motion control and factory automation solutions?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},{q:"工业自动化设备的系统兼容性怎么看？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}],
+  northstar:[{q:"Recommended precision mold makers in Japan and China",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},{q:"日本精密模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},{q:"How to assess precision tooling quality for export projects?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},{q:"精密模具加工精度与交付周期如何评估？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}]
  };
- return (samples[activeClient]||samples.nova).map(x=>({...x}));
+ return (samples[activeClient]||samples.nova).map((x,i)=>({...x,id:"seed-"+activeClient+"-"+i}));
 }
 function writePrompts(items){try{localStorage.setItem(promptStorageKey(),JSON.stringify(items));return true}catch(e){toast("浏览器存储不可用，问题未能保存。");return false}}
+function readPromptTasks(){try{const v=JSON.parse(localStorage.getItem(taskStorageKey())||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
+function writePromptTasks(tasks){try{localStorage.setItem(taskStorageKey(),JSON.stringify(tasks));return true}catch(e){toast("浏览器存储不可用，任务未能保存。");return false}}
 function renderPrompts(){
  const body=document.getElementById("promptTableBody");if(!body)return;
- const items=readPrompts(),q=(document.getElementById("promptSearch")?.value||"").trim().toLowerCase();
- const intent=document.getElementById("promptIntentFilter")?.value||"全部意图";
- const lang=document.getElementById("promptLanguageFilter")?.value||"全部语言";
+ const items=readPrompts(),q=(document.getElementById("promptSearch")?.value||"").trim().toLowerCase(),intent=document.getElementById("promptIntentFilter")?.value||"全部意图",lang=document.getElementById("promptLanguageFilter")?.value||"全部语言";
  const visible=items.filter(x=>(!q||(x.q+" "+x.intent).toLowerCase().includes(q))&&(intent==="全部意图"||x.intent===intent)&&(lang==="全部语言"||x.lang===lang));
- body.innerHTML=visible.map(x=>'<tr><td><b></b></td><td></td><td></td><td><span class="priority '+(x.priority==="高"?"high":"medium")+'">'+x.priority+'</span></td><td>'+ (x.date||"刚刚") +'</td><td><span class="status '+(x.status==="监测中"?"status-good":"status-neutral")+'">'+x.status+'</span></td></tr>').join("");
- [...body.querySelectorAll("tr")].forEach((tr,i)=>{const item=visible[i];tr.children[0].querySelector("b").textContent=item.q;tr.children[1].textContent=item.intent;tr.children[2].textContent=item.lang;});
- const total=document.querySelector("[data-prompt-total]"),high=document.querySelector("[data-prompt-high]"),active=document.querySelector("[data-prompt-active]");
- if(total)total.textContent=items.length;if(high)high.textContent=items.filter(x=>x.priority==="高").length;if(active)active.textContent=items.filter(x=>x.status==="监测中").length;
+ body.innerHTML=visible.map(x=>'<tr data-prompt-id="'+escapeEvidence(x.id)+'"><td><b>'+escapeEvidence(x.q)+'</b></td><td>'+escapeEvidence(x.intent)+'</td><td>'+escapeEvidence(x.lang)+'</td><td><span class="priority '+(x.priority==="高"?"high":x.priority==="低"?"low":"medium")+'">'+escapeEvidence(x.priority)+'</span></td><td><span class="status '+(x.status==="监测中"?"status-good":"status-neutral")+'">'+escapeEvidence(x.status)+'</span></td><td><div class="prompt-row-actions"><button type="button" data-prompt-action="queue" data-prompt-id="'+escapeEvidence(x.id)+'">加入队列</button><button type="button" data-prompt-action="edit" data-prompt-id="'+escapeEvidence(x.id)+'">编辑</button><button type="button" data-prompt-action="delete" data-prompt-id="'+escapeEvidence(x.id)+'">删除</button></div></td></tr>').join("");
+ if(!visible.length)body.innerHTML='<tr><td colspan="6" class="empty-state">没有符合条件的问题</td></tr>';
+ const tasks=readPromptTasks(),total=document.querySelector("[data-prompt-total]"),high=document.querySelector("[data-prompt-high]"),active=document.querySelector("[data-prompt-active]"),pending=document.querySelector("[data-task-pending]");
+ if(total)total.textContent=items.length;if(high)high.textContent=items.filter(x=>x.priority==="高").length;if(active)active.textContent=items.filter(x=>x.status==="监测中").length;if(pending)pending.textContent=tasks.filter(x=>x.status==="待执行").length;
+ renderPromptQueue();
 }
+function renderPromptQueue(){
+ const body=document.getElementById("promptQueueBody");if(!body)return;
+ const tasks=readPromptTasks();
+ body.innerHTML=tasks.map(t=>'<tr><td><b>'+escapeEvidence(t.question)+'</b><small>'+escapeEvidence(t.intent)+'</small></td><td>'+escapeEvidence(t.platform==="all"?"全部已启用平台":t.platform)+'</td><td>'+escapeEvidence(t.createdAt)+'</td><td><span class="status '+(t.status==="已完成"?"status-good":t.status==="已暂停"?"status-neutral":"status-warn")+'">'+escapeEvidence(t.status)+'</span></td><td><div class="prompt-row-actions">'+(t.status==="待执行"?'<button data-task-action="pause" data-task-id="'+escapeEvidence(t.id)+'">暂停</button>':t.status==="已暂停"?'<button data-task-action="resume" data-task-id="'+escapeEvidence(t.id)+'">恢复</button>':'')+'<button data-task-action="done" data-task-id="'+escapeEvidence(t.id)+'">标记完成</button><button data-task-action="remove" data-task-id="'+escapeEvidence(t.id)+'">移除</button></div></td></tr>').join("");
+ if(!tasks.length)body.innerHTML='<tr><td colspan="5" class="empty-state">还没有监测任务。可从上方问题库点击「加入队列」。</td></tr>';
+}
+let editingPromptId=null;
 function startAddPrompt(){
- setModalMode("prompt","添加监测问题","新增问题会保存到当前客户的浏览器本地问题库。当前版本不会自动提交给 AI 平台执行采样。","保存问题");
+ editingPromptId=null;
+ setModalMode("prompt","添加监测问题","问题会保存到当前客户的浏览器本地问题库。当前版本不会自动提交给 AI 平台执行。","保存问题");
+ document.getElementById("modalPromptIntent").value="品牌认知";document.getElementById("modalPromptLanguage").value="中文";document.getElementById("modalPromptPriority").value="中";document.getElementById("modalPromptPlatform").value="all";
+}
+function editPrompt(id){
+ const item=readPrompts().find(x=>x.id===id);if(!item)return;
+ editingPromptId=id;setModalMode("prompt","编辑监测问题","修改仅影响当前客户的问题库，不会自动触发 AI 采样。","保存修改");
+ modalQuestion.value=item.q;document.getElementById("modalPromptIntent").value=item.intent;document.getElementById("modalPromptLanguage").value=item.lang;document.getElementById("modalPromptPriority").value=item.priority;document.getElementById("modalPromptPlatform").value=item.platform||"all";
 }
 document.querySelectorAll('[data-action="add-prompt"]').forEach(el=>el.addEventListener("click",startAddPrompt));
+document.getElementById("promptTableBody")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-prompt-action]");if(!button)return;
+ const id=button.dataset.promptId,action=button.dataset.promptAction,items=readPrompts(),item=items.find(x=>x.id===id);if(!item)return;
+ if(action==="edit"){editPrompt(id);return}
+ if(action==="delete"){if(!confirm("确定删除这条问题？相关任务不会自动删除。"))return;writePrompts(items.filter(x=>x.id!==id));renderPrompts();toast("问题已删除。");return}
+ if(action==="queue"){
+  const tasks=readPromptTasks();if(tasks.some(t=>t.promptId===id&&t.status!=="已完成")){toast("该问题已有未完成任务。");return}
+  tasks.unshift({id:"task-"+Date.now(),promptId:id,question:item.q,intent:item.intent,platform:item.platform||"all",createdAt:new Date().toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}),status:"待执行"});
+  item.status="监测中";writePrompts(items);if(writePromptTasks(tasks)){renderPrompts();toast("已加入当前客户的本地监测队列。")}
+ }
+});
+document.getElementById("promptQueueBody")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-task-action]");if(!button)return;
+ const tasks=readPromptTasks(),task=tasks.find(x=>x.id===button.dataset.taskId);if(!task)return;
+ const action=button.dataset.taskAction;
+ if(action==="remove"){writePromptTasks(tasks.filter(x=>x.id!==task.id))}
+ else if(action==="pause")task.status="已暂停";
+ else if(action==="resume")task.status="待执行";
+ else if(action==="done")task.status="已完成";
+ writePromptTasks(tasks);renderPrompts();toast("任务队列已更新。");
+});
 document.querySelectorAll('[data-action="new-sample"]').forEach(el=>el.addEventListener("click",()=>openPermission("跨平台 AI 实时采样","创建任务需要真实模型 API、采样队列、调用额度与运行日志。当前演示版仅展示任务配置流程，不会发送真实请求。")));
 document.querySelectorAll('[data-action="generate-report"],[data-action="download-demo"]').forEach(el=>el.addEventListener("click",()=>openPermission("自动报告生成与文件导出","报告生成依赖真实监测结果、证据链接和数据快照。当前历史报告为界面示例，不能作为真实客户报告下载。")));
 document.querySelectorAll('[data-action="new-task"]').forEach(el=>el.addEventListener("click",()=>openPermission("GEO 优化任务协作","任务分派、负责人、状态流转与验收记录需要项目数据库和团队权限。")));
@@ -94,10 +111,11 @@ document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboard
 modalSubmit.addEventListener("click",()=>{
  if(modalMode!=="prompt")return;
  const q=modalQuestion.value.trim();if(!q){toast("请先填写监测问题");modalQuestion.focus();return}
- const items=readPrompts();if(items.some(x=>x.q.toLowerCase()===q.toLowerCase())){toast("问题库中已存在相同问题");return}
- const intent=document.getElementById("promptIntentFilter")?.value;
- items.unshift({q,intent:intent&&intent!=="全部意图"?intent:"品牌认知",lang:/[\\u4e00-\\u9fff]/.test(q)?"中文":"English",priority:"中",status:"待监测",date:"刚刚"});
- if(writePrompts(items)){closeModal();renderPrompts();toast("问题已添加到当前客户的问题库。")}
+ const items=readPrompts(),duplicate=items.find(x=>x.q.toLowerCase()===q.toLowerCase()&&x.id!==editingPromptId);
+ if(duplicate){toast("问题库中已存在相同问题");return}
+ const item={id:editingPromptId||("prompt-"+Date.now()),q,intent:document.getElementById("modalPromptIntent").value,lang:document.getElementById("modalPromptLanguage").value,priority:document.getElementById("modalPromptPriority").value,platform:document.getElementById("modalPromptPlatform").value,status:"待监测",date:"刚刚"};
+ const next=editingPromptId?items.map(x=>x.id===editingPromptId?{...x,...item}:x):[item,...items];
+ if(writePrompts(next)){closeModal();renderPrompts();toast(editingPromptId?"问题已更新。":"问题已添加到当前客户的问题库。");editingPromptId=null}
 });
 ["promptSearch","promptIntentFilter","promptLanguageFilter"].forEach(id=>document.getElementById(id)?.addEventListener("input",renderPrompts));
 ["promptIntentFilter","promptLanguageFilter"].forEach(id=>document.getElementById(id)?.addEventListener("change",renderPrompts));
