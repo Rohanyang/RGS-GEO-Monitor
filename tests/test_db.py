@@ -50,8 +50,20 @@ class DatabaseTests(unittest.TestCase):
 
         observation_id = observations[0]["id"]
         self.assertEqual(db.get_observation(observation_id)["platform"], "ChatGPT")
+        db.save_observation_review(observation_id, {
+            "brand_status": "准确提及", "factual_status": "核验准确",
+            "competitor_context": "竞品被提及", "issue_type": "无明显问题",
+            "reviewer": "QA", "notes": "Verified against supplied brand facts.",
+        })
+        review = db.get_observation_review(observation_id)
+        self.assertEqual(review["brand_status"], "准确提及")
+        self.assertEqual(review["reviewer"], "QA")
+        self.assertEqual(len(db.list_observation_reviews(project_id)), 1)
+        db.save_observation_review(observation_id, {"factual_status": "发现事实错误"})
+        self.assertEqual(db.get_observation_review(observation_id)["factual_status"], "发现事实错误")
         db.delete_observation(observation_id)
         self.assertEqual(db.list_observations(project_id), [])
+        self.assertIsNone(db.get_observation_review(observation_id))
 
     def test_migrates_original_prototype_schema(self):
         with sqlite3.connect(db.DB_PATH) as conn:
