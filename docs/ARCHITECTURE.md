@@ -7,6 +7,7 @@ The application is organized around a GEO analyst's daily workflow:
 1. **Overview** — assess the selected project's sample-based visibility at a glance.
 2. **AI Monitoring** — capture and inspect verbatim AI answers with sampling provenance.
 3. **Prompt Library** — curate repeatable questions by search intent, language, and priority.
+4. **Evidence Review** — extract literal entity and URL signals, then record human-reviewed brand context, factual accuracy, competitor presentation, and issue labels.
 4. **Competitive Intelligence** — compare brand and competitor mentions within the same sample set.
 5. **Source Intelligence** — inspect URLs and domains cited in recorded answers.
 6. **Report Center** — export source observations as CSV and JSON.
@@ -18,7 +19,7 @@ The interface uses a persistent workspace selector, global date/platform filters
 
 - Streamlit: UI and request/workflow orchestration.
 - SQLite: local persistence.
-- `db.py`: project, prompt, and observation data access plus a migration path from the initial prototype.
+- `db.py`: project, prompt, observation, and evidence-review data access plus a migration path from the initial prototype.
 - Pandas: sample aggregation and exports.
 
 ## Data model
@@ -52,6 +53,8 @@ Every observation should preserve:
 - region and language
 - collection method (manual, official API, or authorized provider)
 - batch identifier and operator notes
+
+Evidence review is split into deterministic extraction signals and human-authored conclusions. Literal brand/competitor matches and URL parsing are explainable but are not semantic entity resolution or independent fact verification. Review records are linked to the source observation and deleted with it.
 
 The current MVP does not make outbound requests to AI platforms. An official API result must not be presented as a consumer-facing AI search result unless that difference is explicit.
 
