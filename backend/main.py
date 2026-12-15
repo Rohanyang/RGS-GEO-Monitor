@@ -69,8 +69,8 @@ def init_db() -> None:
 class ProjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     website: str = Field(default="", max_length=500)
-    aliases: str = Field(default="", max_length=2000)
-    competitors: str = Field(default="", max_length=4000)
+    aliases: list[str] = Field(default_factory=list, max_length=100)
+    competitors: list[str] = Field(default_factory=list, max_length=100)
     description: str = Field(default="", max_length=4000)
 
 
@@ -78,8 +78,8 @@ class ProjectPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str | None = Field(default=None, min_length=1, max_length=160)
     website: str | None = Field(default=None, max_length=500)
-    aliases: str | None = Field(default=None, max_length=2000)
-    competitors: str | None = Field(default=None, max_length=4000)
+    aliases: list[str] | None = Field(default=None, max_length=100)
+    competitors: list[str] | None = Field(default=None, max_length=100)
     description: str | None = Field(default=None, max_length=4000)
 
 
@@ -167,7 +167,7 @@ def create_project(payload: ProjectCreate) -> dict:
                 (id, name, website, aliases, competitors, description, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (project_id, payload.name.strip(), payload.website.strip(),
-                 payload.aliases.strip(), payload.competitors.strip(),
+                 "\\n".join(payload.aliases), "\\n".join(payload.competitors),
                  payload.description.strip(), now, now),
             )
         except sqlite3.IntegrityError as exc:
@@ -192,6 +192,9 @@ def update_project(project_id: str, payload: ProjectPatch) -> dict:
         return get_project(project_id)
     if "name" in changes and changes["name"] is not None:
         changes["name"] = changes["name"].strip()
+    for field in ("aliases", "competitors"):
+        if field in changes and changes[field] is not None:
+            changes[field] = "\\n".join(changes[field])
     now = utc_now()
     assignments = ", ".join(f"{key}=?" for key in changes)
     values = list(changes.values()) + [now, project_id]
