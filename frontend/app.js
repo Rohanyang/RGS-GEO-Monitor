@@ -34,7 +34,7 @@ const search=document.getElementById("monitorSearch");if(search)search.addEventL
 
 const demoClients={nova:"Nova Industrial",everbright:"Everbright Components",mechatek:"MechaTek Systems",northstar:"Northstar Tooling"};
 let activeClient="nova";
-function setActiveClient(id){
+function setActiveClient(id,notify=true){
   if(!demoClients[id]) return;
   activeClient=id;
   document.querySelectorAll("[data-client-card]").forEach(card=>card.classList.toggle("selected",card.dataset.clientCard===id));
@@ -44,8 +44,9 @@ function setActiveClient(id){
   document.querySelector(".workspace-text small").textContent="客户项目 · 演示空间";
   document.querySelector(".workspace-avatar").textContent=name.charAt(0);
   document.getElementById("projectScopeLabel").textContent="当前客户："+name+" · 项目列表已按客户筛选";
-  toast("已切换到 "+name+"；分析页面仍为统一演示样本，未加载独立客户数据。");
+  if(notify) toast("已切换到 "+name+"；分析页面仍为统一演示样本，未加载独立客户数据。");
 }
+setActiveClient(activeClient,false);
 document.querySelectorAll("[data-client-select],[data-project-open]").forEach(button=>button.addEventListener("click",()=>{
   const id=button.dataset.clientSelect||button.dataset.projectOpen;
   setActiveClient(id);
