@@ -64,6 +64,7 @@ const clientProfiles={"nova":{"name":"Nova Industrial","meta":"汽车冲压模�
 function applyClientContext(id,notify=true){
  const d=clientProfiles[id]; if(!d)return;
  activeClient=id;
+ document.querySelectorAll("#workspaceMenu [data-client-select]").forEach(button=>button.classList.toggle("active",button.dataset.clientSelect===id));
  document.querySelectorAll("[data-client-card]").forEach(card=>card.classList.toggle("selected",card.dataset.clientCard===id));
  document.querySelectorAll("#projectTable tbody tr").forEach(row=>row.hidden=row.dataset.client!==id);
  const nameEl=document.getElementById("activeClientName"),metaEl=document.getElementById("activeClientMeta");
