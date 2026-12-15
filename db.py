@@ -63,6 +63,19 @@ def init_db():
                 FOREIGN KEY(prompt_id) REFERENCES prompts(id) ON DELETE SET NULL
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS observation_reviews (
+                observation_id INTEGER PRIMARY KEY,
+                brand_status TEXT NOT NULL DEFAULT '语境不明确',
+                factual_status TEXT NOT NULL DEFAULT '未核验',
+                competitor_context TEXT NOT NULL DEFAULT '需要进一步判断',
+                issue_type TEXT NOT NULL DEFAULT '无明显问题',
+                reviewer TEXT DEFAULT '',
+                notes TEXT DEFAULT '',
+                reviewed_at TEXT NOT NULL,
+                FOREIGN KEY(observation_id) REFERENCES observations(id) ON DELETE CASCADE
+            )
+        """)
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(observations)").fetchall()}
         for name, declaration in {
             "project_id": "INTEGER",
@@ -203,4 +216,56 @@ def get_observation(observation_id: int):
 def delete_observation(observation_id: int):
     with _connect() as conn:
         conn.execute("DELETE FROM observations WHERE id=?", (observation_id,))
+        conn.commit()
+
+
+def get_observation_review(observation_id: int):
+    with _connect() as conn:
+        return _dict(conn.execute(
+            "SELECT * FROM observation_reviews WHERE observation_id=?", (observation_id,)
+        ).fetchone())
+
+
+def list_observation_reviews(project_id: int) -> list[dict]:
+    with _connect() as conn:
+        rows = conn.execute(
+            """SELECT r.*, o.project_id FROM observation_reviews r
+            JOIN observations o ON o.id=r.observation_id
+            WHERE o.project_id=? ORDER BY r.reviewed_at DESC""",
+            (project_id,),
+        ).fetchall()
+        return [_dict(row) for row in rows]
+
+
+def save_observation_review(observation_id: int, fields: dict):
+    allowed = {"brand_status", "factual_status", "competitor_context", "issue_type", "reviewer", "notes"}
+    values = {key: value for key, value in fields.items() if key in allowed}
+    if not values:
+        return
+    existing = get_observation_review(observation_id)
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with _connect() as conn:
+        if existing:
+            updates = dict(values)
+            updates["reviewed_at"] = now
+            assignments = ", ".join(f"{key}=?" for key in updates)
+            conn.execute(
+                f"UPDATE observation_reviews SET {assignments} WHERE observation_id=?",
+                list(updates.values()) + [observation_id],
+            )
+        else:
+            defaults = {
+                "brand_status": "语境不明确", "factual_status": "未核验",
+                "competitor_context": "需要进一步判断", "issue_type": "无明显问题",
+                "reviewer": "", "notes": "",
+            }
+            defaults.update(values)
+            conn.execute(
+                """INSERT INTO observation_reviews
+                (observation_id, brand_status, factual_status, competitor_context, issue_type, reviewer, notes, reviewed_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (observation_id, defaults["brand_status"], defaults["factual_status"],
+                 defaults["competitor_context"], defaults["issue_type"], defaults["reviewer"],
+                 defaults["notes"], now),
+            )
         conn.commit()
