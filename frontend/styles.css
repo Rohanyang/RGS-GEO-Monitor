@@ -111,3 +111,11 @@ body{min-width:320px}
 
 /* Multi-platform visibility trend */
 .platform-trend-block{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.platform-trend-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.platform-trend-heading>div{display:flex;flex-direction:column;gap:5px}.platform-trend-heading b{font-size:12px}.platform-trend-heading small,.trend-note{font-size:10px;color:var(--muted)}.trend-note{padding:4px 8px;border-radius:5px;background:#f3f5f9}.platform-trend-legend{display:flex;flex-wrap:wrap;gap:13px;margin:15px 0 8px}.platform-trend-legend span{display:flex;align-items:center;gap:6px;color:#68758a;font-size:10px}.platform-trend-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}.platform-trend-chart{position:relative;padding-left:38px}.platform-trend-chart svg{display:block;width:100%;height:174px;overflow:visible}.platform-chart-y{position:absolute;left:0;top:0;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;color:#9aa4b4;font-size:9px}.platform-chart-x{display:flex;justify-content:space-between;color:#9aa4b4;font-size:9px;padding-top:6px}@media(max-width:700px){.platform-trend-legend{gap:9px}.platform-trend-chart svg{height:145px}}
+
+/* Trend dashboard polish */
+.trend-range-select{appearance:none;min-width:88px;padding:7px 28px 7px 10px!important;border:1px solid #e3e7ef;border-radius:8px;background:#fff;color:#536078;font-size:10px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px #1d2a4408;}
+.trend-range-select:focus-visible{outline:2px solid #8d87f5;outline-offset:2px;}
+.line-chart,.platform-trend-chart{overflow:hidden;border-radius:8px;}
+.line-chart svg,.platform-trend-chart svg{transition:opacity .18s ease;}
+.platform-trend-legend span{white-space:nowrap;}
+@media(max-width:760px){.trend-range-select{min-width:82px}.panel-heading{flex-wrap:wrap}.legend{gap:9px}}
