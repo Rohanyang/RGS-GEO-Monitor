@@ -11,6 +11,7 @@ from db import (
     create_observation, create_project, create_prompt, delete_observation,
     get_observation, get_project, init_db, list_observations, list_projects,
     list_prompts, update_project, update_prompt,
+    get_observation_review, list_observation_reviews, save_observation_review,
 )
 
 PLATFORMS = [
@@ -359,6 +360,102 @@ elif page == "问题库":
     else:
         empty_state("问题库还是空的", "建议先建立 20–50 个真实采购者会问的问题，再按意图分类。")
     st.caption("批量自动向各 AI 平台提问仍需接入官方或授权采集接口；当前版本只负责问题管理和人工样本关联。")
+
+elif page == "证据审核":
+    page_header("EVIDENCE REVIEW", "AI 回答证据审核", "机器先提取可核对线索，分析人员再确认品牌语境与事实准确性。")
+
+    if filtered.empty:
+        empty_state("暂无可审核样本", "先在「AI 监测」录入 AI 平台原始回答，再回来进行证据审核。")
+    else:
+        review_rows = list_observation_reviews(project["id"])
+        review_map = {r["observation_id"]: r for r in review_rows}
+        reviewed_ids = set(review_map)
+        pending_count = len([x for x in filtered["id"].tolist() if x not in reviewed_ids])
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            metric_card("当前样本", str(len(filtered)), "受左侧时间与平台筛选影响")
+        with c2:
+            metric_card("已审核", str(len([x for x in filtered["id"].tolist() if x in reviewed_ids])), "已保存人工审核结论")
+        with c3:
+            metric_card("待审核", str(pending_count), "尚未完成审核的样本")
+
+        st.markdown('<div class="section-head">自动提取线索</div>', unsafe_allow_html=True)
+        st.caption("以下为规则匹配结果，仅用于辅助定位，不代表语义理解或事实核验结论。")
+        ids = filtered["id"].tolist()
+        chosen_id = st.selectbox(
+            "选择一条回答证据",
+            ids,
+            format_func=lambda x: f'#{x} · {filtered.loc[filtered.id == x, "platform"].iloc[0]} · {filtered.loc[filtered.id == x, "prompt"].iloc[0][:72]}'
+        )
+        item = get_observation(chosen_id)
+        current_review = get_observation_review(chosen_id) or {}
+        if item:
+            brand_terms = [project["name"]] + terms(project.get("aliases", ""))
+            competitor_terms = terms(project.get("competitors", ""))
+            brand_hits = match_terms(item["answer"], brand_terms)
+            competitor_hits = match_terms(item["answer"], competitor_terms)
+            answer_urls = extract_urls(item["answer"])
+            signals = []
+            signals.append("命中品牌词：" + ("、".join(brand_hits) if brand_hits else "未检测到"))
+            signals.append("命中竞品词：" + ("、".join(competitor_hits) if competitor_hits else "未检测到"))
+            signals.append(f"提取 URL：{len(answer_urls)} 条")
+            st.info(" · ".join(signals))
+            with st.expander("原始问题与回答（审核依据）", expanded=True):
+                st.markdown("**原始问题**")
+                st.write(item["prompt"])
+                st.markdown("**AI 完整回答**")
+                st.text_area("原始回答（只读）", value=item["answer"], height=250, disabled=True, key=f"evidence_answer_{chosen_id}")
+                st.caption(f'平台：{item["platform"]} · 采样时间：{item["sampled_at"]} · 采集方式：{item["collection_method"]} · 模型/模式：{item["model_version"] or "未填写"} · 地区：{item["region"] or "未填写"}')
+                if answer_urls:
+                    st.markdown("**检测到的引用 URL**")
+                    for url in answer_urls:
+                        st.markdown(f"- [{host(url)}]({url})")
+
+            st.markdown('<div class="section-head">人工审核结论</div>', unsafe_allow_html=True)
+            with st.form(f"review_form_{chosen_id}"):
+                brand_status_options = ["未提及", "准确提及", "错误提及", "语境不明确"]
+                factual_status_options = ["未核验", "核验准确", "发现事实错误", "信息不足"]
+                competitor_options = ["未出现竞品", "竞品被提及", "竞品获得优先推荐", "需要进一步判断"]
+                issue_options = ["无明显问题", "品牌信息错误", "产品参数错误", "能力/资质夸大", "竞品占位", "引用来源不可靠", "其他"]
+                def selected_index(options, value, default=0):
+                    return options.index(value) if value in options else default
+                a, b = st.columns(2)
+                with a:
+                    brand_status = st.selectbox("品牌提及判断", brand_status_options, index=selected_index(brand_status_options, current_review.get("brand_status")))
+                    factual_status = st.selectbox("事实准确性", factual_status_options, index=selected_index(factual_status_options, current_review.get("factual_status")))
+                with b:
+                    competitor_context = st.selectbox("竞品呈现情况", competitor_options, index=selected_index(competitor_options, current_review.get("competitor_context")))
+                    issue_type = st.selectbox("主要问题标签", issue_options, index=selected_index(issue_options, current_review.get("issue_type")))
+                reviewer = st.text_input("审核人 / 负责人", value=current_review.get("reviewer", ""))
+                notes = st.text_area("审核备注与证据说明", value=current_review.get("notes", ""), height=110, placeholder="记录错误表述、对应事实依据、需要补充的产品资料或后续优化建议。")
+                if st.form_submit_button("保存审核结论", type="primary"):
+                    save_observation_review(chosen_id, {
+                        "brand_status": brand_status, "factual_status": factual_status,
+                        "competitor_context": competitor_context, "issue_type": issue_type,
+                        "reviewer": reviewer.strip(), "notes": notes.strip(),
+                    })
+                    st.success("审核结论已保存，并与原始回答样本关联。")
+                    st.rerun()
+
+        if review_rows:
+            st.markdown('<div class="section-head">审核记录</div>', unsafe_allow_html=True)
+            summary_rows = []
+            for record in review_rows:
+                if record["observation_id"] in set(filtered["id"].tolist()):
+                    summary_rows.append({
+                        "样本 ID": record["observation_id"], "审核时间": record["reviewed_at"],
+                        "品牌提及": record["brand_status"], "事实准确性": record["factual_status"],
+                        "竞品呈现": record["competitor_context"], "问题标签": record["issue_type"],
+                        "审核人": record["reviewer"],
+                    })
+            if summary_rows:
+                st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True)
+                st.download_button(
+                    "导出审核记录 CSV",
+                    pd.DataFrame(summary_rows).to_csv(index=False).encode("utf-8-sig"),
+                    "rgs-geo-review-log.csv", "text/csv"
+                )
+    st.caption("审核结论是人工判断记录；系统不会仅凭关键词命中自动宣称品牌事实正确或错误。")
 
 elif page == "竞品分析":
     page_header("COMPETITIVE INTELLIGENCE", "竞品可见性", "观察品牌与竞争对手在同一批 AI 回答中的出现情况。")
