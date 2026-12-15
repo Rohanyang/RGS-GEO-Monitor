@@ -42,6 +42,7 @@
       <div class="nav-group settings-group">
         <span class="overline">项目管理</span>
         <nav class="main-nav">
+          <button class="nav-item" data-view="projects"><span class="nav-icon">▦</span> 客户项目</button>
           <button class="nav-item" data-view="onboarding"><span class="nav-icon">＋</span> 合作后 · 项目启动</button>
           <button class="nav-item" data-view="execution"><span class="nav-icon">▣</span> GEO 执行工作台</button>
           <button class="nav-item" data-view="deliverables"><span class="nav-icon">▤</span> 客户交付物</button>
@@ -298,6 +299,39 @@
           </div>
           <section class="panel" style="margin-top:15px"><div class="panel-heading"><div><h2>月度报告建议结构</h2><p>避免只报一个可见性百分比</p></div></div><div class="checklist"><div>执行摘要：本月目标、完成事项、关键变化</div><div>方法说明：平台、问题集、样本量、地区、语言、采样日期</div><div>核心指标：提及率、推荐率、引用率、事实准确率</div><div>平台与问题簇拆分：哪些平台/意图有提升或下降</div><div>代表性原始回答：附截图或文本、引用 URL、时间戳</div><div>行动复盘：已完成优化、未完成原因、下月优先级</div></div></section>
         </section>
+
+        <section class="view" id="view-projects">
+          <div class="page-heading"><div><div class="eyebrow">CLIENT & PROJECT PORTFOLIO</div><h1>客户项目管理</h1><p>集中管理客户、品牌、目标市场与 GEO 服务项目，作为后续监测数据和交付记录的归属入口。</p></div><button class="button button-primary" data-action="add-client">＋ 新建客户项目</button></div>
+          <div class="workflow-banner"><div><span class="workflow-step">PROJECT PORTFOLIO</span><h2>一个客户可以有多个品牌，一个品牌也可以有多个市场项目</h2><p>建议采用「客户 → 品牌 → 项目 → 监测任务」的层级。不同市场、语言或业务线可拆分项目，避免数据混在一起。</p></div><span class="demo-label">多客户管理 · 原型</span></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span>客户总数</span><span class="metric-icon purple">▦</span></div><div class="metric-number">04</div><div class="metric-bottom">演示客户档案</div></article>
+            <article class="metric-card"><div class="metric-top"><span>进行中项目</span><span class="metric-icon blue">◷</span></div><div class="metric-number">06</div><div class="metric-bottom">跨市场 / 品牌项目</div></article>
+            <article class="metric-card"><div class="metric-top"><span>待启动</span><span class="metric-icon amber">＋</span></div><div class="metric-number">02</div><div class="metric-bottom">等待资料与范围确认</div></article>
+            <article class="metric-card"><div class="metric-top"><span>本月待交付</span><span class="metric-icon teal">▤</span></div><div class="metric-number">03</div><div class="metric-bottom">基线报告 / 月报 / 复测</div></article>
+          </div>
+          <section class="panel">
+            <div class="panel-heading"><div><h2>客户档案</h2><p>选择客户，查看其品牌与项目；以下名称及状态均为演示资料。</p></div><label class="search-box project-search">⌕ <input id="clientSearch" placeholder="搜索客户、品牌或行业..." /></label></div>
+            <div class="client-grid" id="clientGrid">
+              <article class="client-card selected" data-client-card="nova"><div class="client-card-top"><span class="client-avatar purple-avatar">N</span><span class="status status-good">合作中</span></div><h3>Nova Industrial</h3><p>汽车冲压模具 · 中国 / 北美 / 欧洲</p><div class="client-meta"><span>2 个项目</span><span>最近更新：12/14</span></div><button class="client-open" data-client-select="nova">进入客户项目 →</button></article>
+              <article class="client-card" data-client-card="everbright"><div class="client-card-top"><span class="client-avatar blue-avatar">E</span><span class="status status-good">合作中</span></div><h3>Everbright Components</h3><p>精密金属零部件 · 北美 / 东南亚</p><div class="client-meta"><span>2 个项目</span><span>最近更新：12/12</span></div><button class="client-open" data-client-select="everbright">进入客户项目 →</button></article>
+              <article class="client-card" data-client-card="mechatek"><div class="client-card-top"><span class="client-avatar teal-avatar">M</span><span class="status status-warn">待启动</span></div><h3>MechaTek Systems</h3><p>工业自动化设备 · 欧洲</p><div class="client-meta"><span>1 个项目</span><span>等待资料确认</span></div><button class="client-open" data-client-select="mechatek">查看项目草案 →</button></article>
+              <article class="client-card" data-client-card="northstar"><div class="client-card-top"><span class="client-avatar amber-avatar">N</span><span class="status status-neutral">售前诊断</span></div><h3>Northstar Tooling</h3><p>精密模具 · 中国 / 日本</p><div class="client-meta"><span>1 个诊断</span><span>等待方案沟通</span></div><button class="client-open" data-client-select="northstar">查看诊断项目 →</button></article>
+            </div>
+          </section>
+          <section class="panel project-table-panel">
+            <div class="panel-heading"><div><h2>项目列表</h2><p id="projectScopeLabel">当前客户：Nova Industrial · 可按品牌、市场与语言拆分项目</p></div><select class="filter-select" id="projectStatusFilter"><option value="all">全部状态</option><option value="active">进行中</option><option value="pending">待启动</option><option value="sales">售前诊断</option></select></div>
+            <div class="table-wrap"><table id="projectTable"><thead><tr><th>项目名称</th><th>品牌 / 业务线</th><th>目标市场</th><th>监测语言</th><th>项目状态</th><th>负责人</th><th></th></tr></thead><tbody>
+              <tr data-status="active" data-client="nova"><td><b>Nova · Global GEO</b><small>主项目 · 90 天优化周期</small></td><td>Nova Industrial</td><td>北美 / 欧洲</td><td>English</td><td><span class="status status-good">进行中</span></td><td>RGS</td><td><button class="row-action" data-project-open="nova">打开</button></td></tr>
+              <tr data-status="active" data-client="nova"><td><b>Nova · China AI Search</b><small>国内平台专项</small></td><td>Nova Industrial</td><td>中国</td><td>中文</td><td><span class="status status-good">进行中</span></td><td>RGS</td><td><button class="row-action" data-project-open="nova">打开</button></td></tr>
+              <tr data-status="active" data-client="everbright"><td><b>Everbright · Export Growth</b><small>海外市场项目</small></td><td>Everbright Components</td><td>北美 / 东南亚</td><td>English</td><td><span class="status status-good">进行中</span></td><td>RGS</td><td><button class="row-action" data-project-open="everbright">打开</button></td></tr>
+              <tr data-status="active" data-client="everbright"><td><b>Everbright · Product Visibility</b><small>核心产品线专项</small></td><td>Everbright Components</td><td>北美</td><td>English</td><td><span class="status status-good">进行中</span></td><td>RGS</td><td><button class="row-action" data-project-open="everbright">打开</button></td></tr>
+              <tr data-status="pending" data-client="mechatek"><td><b>MechaTek · EU GEO Pilot</b><small>等待客户资料</small></td><td>MechaTek Systems</td><td>欧洲</td><td>English / Deutsch</td><td><span class="status status-warn">待启动</span></td><td>待分配</td><td><button class="row-action" data-project-open="mechatek">查看</button></td></tr>
+              <tr data-status="sales" data-client="northstar"><td><b>Northstar · Brand Diagnosis</b><small>售前机会诊断</small></td><td>Northstar Tooling</td><td>中国 / 日本</td><td>中文 / 日本語</td><td><span class="status status-neutral">售前诊断</span></td><td>RGS</td><td><button class="row-action" data-project-open="northstar">查看</button></td></tr>
+            </tbody></table></div>
+          </section>
+          <p class="project-footnote">原型说明：客户档案、项目切换与状态筛选为前端交互演示。当前项目数据尚未持久化，其他分析页面仍使用统一示例数据；真实多租户隔离、权限与数据关联需在后端阶段实现。</p>
+        </section>
+
         <footer class="page-footer"><span>© 2026 ROHAN Growth Studio</span><span>RGS GEO Monitor <i>·</i> AI Search Intelligence</span></footer>
       </div>
     </main>
