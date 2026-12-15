@@ -203,3 +203,9 @@ body{min-width:320px}
 .prompt-modal-fields{margin-top:10px}
 .prompt-modal-fields .modal-label{min-width:0}
 @media(max-width:620px){.prompt-row-actions{min-width:125px}.prompt-row-actions button{padding:5px 6px}.prompt-queue-panel td:first-child{min-width:210px}}
+
+.prompt-queue-panel td:nth-child(4),.prompt-queue-panel td:nth-child(5){white-space:nowrap;color:#778399;font-size:10px}
+.prompt-queue-panel td:nth-child(7){min-width:175px}
+.prompt-queue-panel .prompt-row-actions button[data-task-action="run"]{border-color:#d8d5ff;color:#655ee0;background:#f7f6ff}
+.prompt-queue-panel .prompt-row-actions button[data-task-action="run"]:hover{background:#eeecff;border-color:#aaa5f7}
+@media(max-width:760px){.prompt-queue-panel td:nth-child(4),.prompt-queue-panel td:nth-child(5){font-size:9px}}
