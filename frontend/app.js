@@ -18,7 +18,7 @@ function setModalMode(mode,title,description,submitLabel=""){
  document.getElementById("modalDescription").textContent=description;
  modalQuestion.value="";
  modalQuestion.closest(".modal-label").hidden=mode!=="prompt";
- document.querySelector(".modal-two").hidden=mode!=="prompt";
+ document.querySelectorAll(".prompt-modal-fields").forEach(el=>el.hidden=mode!=="prompt");
  modalSubmit.hidden=mode!=="prompt";
  modalSubmit.textContent=submitLabel||"保存";
  modal.classList.add("open");
