@@ -21,3 +21,19 @@
 .deliverable-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.deliverable-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:17px;box-shadow:var(--shadow)}.deliverable-card>span{font-size:8px;font-weight:800;letter-spacing:1.2px;color:#7972ec}.deliverable-card h3{font-size:12px;color:#344158;margin:10px 0}.deliverable-card p{font-size:9px;line-height:1.8;color:#7d899c;min-height:54px}.deliverable-card small{display:block;font-size:8px;color:#9ba5b3;margin:12px 0}.deliverable-card button{border:0;background:transparent;padding:0;color:#7069e8;font-size:9px;font-weight:700}
 @media(max-width:1050px){.kanban-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.deliverable-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cycle-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:650px){.workflow-banner{align-items:flex-start;flex-direction:column}.onboarding-grid{grid-template-columns:1fr}.onboarding-grid .wide{grid-column:auto}.kanban-grid,.deliverable-grid{grid-template-columns:1fr}.cycle-grid{grid-template-columns:1fr 1fr}.step-row{grid-template-columns:35px 1fr}.step-row em{grid-column:2;justify-self:start}.brand-logo{width:30px;height:30px}}
+
+/* Client portfolio and project management */
+.project-search{max-width:280px;flex:0 1 280px}
+.client-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.client-card{border:1px solid var(--line);border-radius:10px;padding:15px;background:#fff;min-width:0;transition:.18s}
+.client-card.selected{border-color:#aaa5f7;box-shadow:0 0 0 3px #716af012}
+.client-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.client-avatar{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.purple-avatar{background:#f0efff;color:#716af0}.blue-avatar{background:#eaf1ff;color:#477dd5}.teal-avatar{background:#e8f7f5;color:#259e99}.amber-avatar{background:#fff4e8;color:#d28b3e}
+.client-card h3{font-size:12px;color:#344158;margin:14px 0 6px}
+.client-card p{font-size:9px;line-height:1.6;color:#8792a4;min-height:30px;margin:0}
+.client-meta{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #f0f2f6;padding-top:10px;margin-top:12px;font-size:8px;color:#9aa4b3}
+.client-open{border:0;background:transparent;color:#7069e8;font-size:9px;font-weight:700;padding:12px 0 0}
+.project-table-panel{margin-top:15px}.project-footnote{font-size:9px;color:#929daf;line-height:1.7;margin:12px 2px}
+@media(max-width:1100px){.client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.client-grid{grid-template-columns:1fr}.project-search{max-width:none;flex:1}.panel-heading:has(.project-search){align-items:flex-start;flex-direction:column}}
