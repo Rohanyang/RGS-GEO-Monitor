@@ -39,12 +39,33 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 function promptStorageKey(){return "rgs-geo-prompts-"+activeClient}
 function readPrompts(){
  try{const saved=JSON.parse(localStorage.getItem(promptStorageKey())||"null");if(Array.isArray(saved))return saved}catch(e){}
- return [
-  {q:"Who are reliable automotive stamping die suppliers in China?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},
-  {q:"中国精密冲压模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},
-  {q:"How to evaluate a progressive die manufacturer?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},
-  {q:"汽车冲压模具的精度和寿命如何判断？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}
- ];
+ const samples={
+  nova:[
+   {q:"Who are reliable automotive stamping die suppliers in China?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},
+   {q:"中国精密冲压模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},
+   {q:"How to evaluate a progressive die manufacturer?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},
+   {q:"汽车冲压模具的精度和寿命如何判断？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}
+  ],
+  everbright:[
+   {q:"Who supplies precision metal stamping components for automotive OEMs?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},
+   {q:"精密金属冲压件加工厂如何选择？",intent:"采购决策",lang:"中文",priority:"高",status:"监测中"},
+   {q:"What tolerances can precision metal components achieve?",intent:"产品能力",lang:"English",priority:"中",status:"监测中"},
+   {q:"东南亚市场有哪些可靠的金属零部件供应商？",intent:"品类推荐",lang:"中文",priority:"中",status:"监测中"}
+  ],
+  mechatek:[
+   {q:"Best industrial automation system integrators in Europe",intent:"品类推荐",lang:"English",priority:"高",status:"监测中"},
+   {q:"欧洲工业自动化设备供应商如何评估？",intent:"供应商筛选",lang:"中文",priority:"高",status:"监测中"},
+   {q:"How to compare motion control and factory automation solutions?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},
+   {q:"工业自动化设备的系统兼容性怎么看？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}
+  ],
+  northstar:[
+   {q:"Recommended precision mold makers in Japan and China",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},
+   {q:"日本精密模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},
+   {q:"How to assess precision tooling quality for export projects?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},
+   {q:"精密模具加工精度与交付周期如何评估？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}
+  ]
+ };
+ return (samples[activeClient]||samples.nova).map(x=>({...x}));
 }
 function writePrompts(items){try{localStorage.setItem(promptStorageKey(),JSON.stringify(items));return true}catch(e){toast("浏览器存储不可用，问题未能保存。");return false}}
 function renderPrompts(){
