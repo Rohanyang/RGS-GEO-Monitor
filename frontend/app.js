@@ -100,7 +100,6 @@ function exportTableCsv(tableId){
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="rgs-geo-"+activeClient+"-"+tableId+".csv";a.click();URL.revokeObjectURL(url);toast("CSV 已导出。");
 }
 document.querySelectorAll('[data-action="export-csv"]').forEach(el=>el.addEventListener("click",()=>exportTableCsv(el.dataset.exportTable)));
-renderPrompts();
 document.getElementById("dateFilter").addEventListener("change",e=>{const range=document.getElementById("trendRange");if(range)range.value=e.target.value;renderClientTrends(activeClient,e.target.value);});
 document.getElementById("trendRange").addEventListener("change",e=>{const filter=document.getElementById("dateFilter");if(filter)filter.value=e.target.value;renderClientTrends(activeClient,e.target.value);});
 const search=document.getElementById("monitorSearch");if(search)search.addEventListener("input",()=>{const q=search.value.toLowerCase();document.querySelectorAll("#monitorTable tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(q)?"":"none")});
@@ -259,6 +258,7 @@ function applyClientContext(id,notify=true){
  const projectIntro=document.querySelector("#view-onboarding .onboarding-grid input");
  if(projectIntro)projectIntro.value=d.name;
  restoreOnboardingDraft();
+ restoreSettings();renderPrompts();
  if(notify)toast("已切换客户："+d.name+"。当前页面已加载该客户对应的演示样本。");
 }
 const savedClient=readStored("rgs-geo-active-client","nova");
