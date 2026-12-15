@@ -40,6 +40,7 @@
         <nav class="main-nav" aria-label="主导航">
           <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> 总览 <span class="nav-indicator"></span></button>
           <button class="nav-item" data-view="monitoring"><span class="nav-icon">⌁</span> AI 回答监测</button>
+          <button class="nav-item" data-view="evidence"><span class="nav-icon">✓</span> 证据审核</button>
           <button class="nav-item" data-view="prompts"><span class="nav-icon">▤</span> 问题库 <span class="nav-count">128</span></button>
           <button class="nav-item" data-view="competitors"><span class="nav-icon">⇄</span> 竞品分析</button>
           <button class="nav-item" data-view="sources"><span class="nav-icon">◎</span> 引用来源</button>
@@ -207,6 +208,24 @@
               <tr><td><b>汽车冲压模具的精度和寿命如何判断？</b></td><td>产品能力</td><td>中文</td><td><span class="priority medium">中</span></td><td>12/12</td><td><span class="status status-good">监测中</span></td></tr>
             </tbody></table></div>
           </section>
+        </section>
+
+        <section class="view" id="view-evidence">
+          <div class="page-heading"><div><div class="eyebrow">EVIDENCE REVIEW</div><h1>AI 回答证据审核</h1><p>把自动提取线索与人工审核结论分开，沉淀可追溯的品牌事实与竞品证据。</p></div><span class="soft-label">交互式演示模块</span></div>
+          <div class="workflow-banner"><div><span class="workflow-step">RULE EXTRACTION → HUMAN VALIDATION</span><h2>先定位线索，再审核语境与事实</h2><p>系统识别品牌词、竞品词和引用 URL；分析人员核对原始回答后，保存审核结论与后续处理备注。</p></div><span class="demo-label">构造样本 · 非真实平台采样</span></div>
+          <div class="metric-grid compact-metrics">
+            <article class="metric-card"><div class="metric-top"><span>样本总数</span><span class="metric-icon blue">▤</span></div><div class="metric-number" id="evidenceTotal">03</div><div class="metric-bottom">当前客户的示例回答</div></article>
+            <article class="metric-card"><div class="metric-top"><span>已完成审核</span><span class="metric-icon teal">✓</span></div><div class="metric-number" id="evidenceReviewed">0</div><div class="metric-bottom">已保存人工审核结论</div></article>
+            <article class="metric-card"><div class="metric-top"><span>待审核</span><span class="metric-icon amber">◷</span></div><div class="metric-number" id="evidencePending">3</div><div class="metric-bottom">等待分析人员确认</div></article>
+            <article class="metric-card"><div class="metric-top"><span>需关注问题</span><span class="metric-icon purple">⚑</span></div><div class="metric-number" id="evidenceIssues">0</div><div class="metric-bottom">人工标记的事实或信源问题</div></article>
+          </div>
+          <div class="evidence-layout">
+            <section class="panel evidence-list-panel"><div class="panel-heading"><div><h2>待审核回答</h2><p>选择一条样本查看完整证据</p></div><span class="soft-label">3 条示例</span></div><div id="evidenceSampleList" class="evidence-sample-list"></div></section>
+            <section class="panel evidence-detail-panel" id="evidenceDetail">
+              <div class="evidence-empty"><span>✓</span><b>选择左侧样本开始审核</b><p>原始回答、自动提取线索与人工审核表单将在这里显示。</p></div>
+            </section>
+          </div>
+          <p class="project-footnote">演示说明：样本内容为构造数据；品牌与竞品匹配使用字面规则，不能替代语义判断。审核记录仅保存在当前浏览器，不会同步到服务器或其他设备。</p>
         </section>
 
         <section class="view" id="view-competitors">
