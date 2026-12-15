@@ -185,15 +185,9 @@
 
         <section class="view" id="view-monitoring">
           <div class="page-heading"><div><div class="eyebrow">AI ANSWER TRACKING</div><h1>AI 回答监测</h1><p>集中查看 AI 平台回答，识别品牌提及、竞品出现和引用证据。</p></div><button class="button button-primary" data-action="new-sample">＋ 新建监测</button></div>
-          <div class="filter-row"><label class="search-box">⌕ <input id="monitorSearch" placeholder="搜索监测问题、回答关键词..." /></label><select class="filter-select"><option>全部 AI 平台</option><option>ChatGPT</option><option>Gemini</option><option>Perplexity</option></select><select class="filter-select"><option>全部结果</option><option>已提及</option><option>未提及</option></select><button class="button button-light" data-action="export-csv" data-export-table="monitorTable">⇩ 导出 CSV</button></div>
-          <section class="panel"><div class="panel-heading"><div><h2>监测记录</h2><p>共 1,196 条样本记录 · 演示数据</p></div><span class="soft-label">最近 30 天</span></div>
-            <div class="table-wrap"><table id="monitorTable"><thead><tr><th>问题 / 搜索意图</th><th>平台</th><th>品牌提及</th><th>引用数</th><th>采样时间</th><th></th></tr></thead><tbody>
-              <tr><td><b>Who are reliable automotive stamping die suppliers in China?</b><small>供应商推荐 · English</small></td><td>✳ ChatGPT</td><td><span class="status status-good">已提及</span></td><td>4</td><td>2026/12/14 10:42</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
-              <tr><td><b>中国精密冲压模具制造商有哪些？</b><small>品类推荐 · 中文</small></td><td>✦ Gemini</td><td><span class="status status-good">已提及</span></td><td>3</td><td>2026/12/14 09:18</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
-              <tr><td><b>Best suppliers for progressive stamping dies</b><small>采购决策 · English</small></td><td>◈ Perplexity</td><td><span class="status status-warn">未提及</span></td><td>5</td><td>2026/12/13 17:36</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
-              <tr><td><b>汽车模具供应商如何评估质量体系？</b><small>采购决策 · 中文</small></td><td>◉ DeepSeek</td><td><span class="status status-good">已提及</span></td><td>2</td><td>2026/12/13 15:08</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
-              <tr><td><b>Top manufacturers for transfer dies in Asia</b><small>供应商推荐 · English</small></td><td>✳ ChatGPT</td><td><span class="status status-warn">未提及</span></td><td>6</td><td>2026/12/12 11:20</td><td><button class="row-action" data-action="detail">查看</button></td></tr>
-            </tbody></table></div>
+          <div class="filter-row"><label class="search-box">⌕ <input id="monitorSearch" type="search" placeholder="搜索问题、回答关键词或意图..." /></label><select class="filter-select" id="monitorPlatformFilter" aria-label="按 AI 平台筛选"><option value="all">全部 AI 平台</option><option>ChatGPT</option><option>Gemini</option><option>Perplexity</option><option>DeepSeek</option></select><select class="filter-select" id="monitorMentionFilter" aria-label="按品牌提及筛选"><option value="all">全部结果</option><option value="mentioned">已提及</option><option value="not-mentioned">未提及</option></select><button class="button button-light" data-action="export-csv" data-export-table="monitorTable">⇩ 导出 CSV</button></div>
+          <section class="panel"><div class="panel-heading"><div><h2>监测记录</h2><p id="monitorRecordSummary">当前客户的示例回答记录</p></div><span class="soft-label">最近 30 天</span></div>
+            <div class="table-wrap"><table id="monitorTable"><thead><tr><th>问题 / 搜索意图</th><th>平台</th><th>品牌提及</th><th>引用数</th><th>采样时间</th><th></th></tr></thead><tbody id="monitorTableBody"></tbody></table></div>
           </section>
         </section>
 
