@@ -140,3 +140,14 @@ body{min-width:320px}
 .brand-copy small{font-size:7.5px!important;letter-spacing:1.45px}
 @media(max-width:900px){.brand{min-height:122px;padding:8px 10px 24px}.brand-logo{height:49px!important;max-height:49px}.brand-symbol{width:49px!important;height:49px!important;flex-basis:49px}.brand-copy strong{font-size:19px!important}}
 @media(max-width:360px){.brand-logo{max-width:140px}}
+
+
+/* Unified modal states and usable prompt-library controls */
+.modal [hidden]{display:none!important}
+.modal-description-strong{font-weight:700;color:#27344d}
+#promptTableBody tr{transition:background .15s}
+#promptTableBody tr:hover{background:#f8f9ff}
+#promptTableBody td:first-child{max-width:460px;overflow-wrap:anywhere}
+#promptSearch{min-width:180px}
+.modal-backdrop .modal{max-height:calc(100vh - 40px);overflow:auto}
+@media(max-width:620px){#promptSearch{min-width:0;width:100%}.filter-row{flex-wrap:wrap}.filter-row .search-box{width:100%}}
