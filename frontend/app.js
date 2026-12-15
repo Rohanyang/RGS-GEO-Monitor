@@ -4,7 +4,7 @@ const breadcrumb=document.getElementById("breadcrumbCurrent");
 const labels={overview:"品牌总览",monitoring:"AI 回答监测",prompts:"问题库",competitors:"竞品分析",sources:"引用来源",reports:"报告中心",settings:"品牌设置",diagnosis:"合作前 · 品牌诊断",onboarding:"合作后 · 项目启动",execution:"GEO 执行工作台",deliverables:"客户交付物",projects:"客户项目管理"};
 const toastEl=document.getElementById("toast");let toastTimer;
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2800)}
-function showView(name){views.forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));navItems.forEach(n=>n.classList.toggle("active",n.dataset.view===name));breadcrumb.textContent=labels[name]||"品牌总览";document.querySelector(".sidebar").classList.remove("open");document.querySelector(".content-wrap").scrollTo({top:0,behavior:"smooth"})}
+function showView(name){views.forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));navItems.forEach(n=>n.classList.toggle("active",n.dataset.view===name));breadcrumb.textContent=labels[name]||"品牌总览";document.querySelector(".sidebar").classList.remove("open");document.querySelector(".content-wrap").scrollTo({top:0,behavior:"smooth"});try{localStorage.setItem("rgs-geo-active-view",name)}catch(e){}}
 navItems.forEach(item=>item.addEventListener("click",()=>showView(item.dataset.view)));
 document.querySelectorAll("[data-view-link]").forEach(el=>el.addEventListener("click",()=>showView(el.dataset.viewLink)));
 document.getElementById("mobileMenu").addEventListener("click",()=>document.querySelector(".sidebar").classList.toggle("open"));
@@ -26,7 +26,8 @@ const actions={
 Object.entries(actions).forEach(([key,value])=>document.querySelectorAll(`[data-action="${key}"]`).forEach(el=>el.addEventListener("click",()=>openModal(value[0],value[1]))));
 document.querySelectorAll('[data-action="download-demo"]').forEach(el=>el.addEventListener("click",()=>toast("演示模式：真实报告导出将在数据层接入后启用。")));
 document.querySelectorAll('[data-action="save-settings"]').forEach(el=>el.addEventListener("click",()=>toast("演示模式：平台勾选与品牌资料尚未写入数据库。")));
-document.querySelectorAll('[data-action="save-onboarding"]').forEach(el=>el.addEventListener("click",()=>toast("项目草案已在本次演示中确认；持久化保存待后端接入。")));
+document.querySelectorAll('[data-action="save-onboarding"]').forEach(el=>el.addEventListener("click",()=>{saveOnboardingDraft();toast("项目草案已保存到当前浏览器。更换设备或清理浏览器数据后不会自动同步。")}));
+document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboarding .onboarding-grid select,#view-onboarding .onboarding-grid textarea").forEach(el=>{el.addEventListener("input",saveOnboardingDraft);el.addEventListener("change",saveOnboardingDraft)});
 document.getElementById("modalSubmit").addEventListener("click",()=>{const q=document.getElementById("modalQuestion").value.trim();if(!q){toast("请先填写问题或任务名称");return}closeModal();document.getElementById("modalQuestion").value="";toast("演示记录已创建；真实任务调度与采集尚未接入。")});
 document.getElementById("dateFilter").addEventListener("change",e=>toast("已切换到最近 "+e.target.value+" 天视图（演示数据）"));
 document.getElementById("trendRange").addEventListener("click",()=>toast("趋势图时间范围控件将在后续数据版本中启用"));
@@ -34,6 +35,10 @@ const search=document.getElementById("monitorSearch");if(search)search.addEventL
 
 
 let activeClient="nova";
+function readStored(key,fallback=null){try{const value=localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}}
+function writeStored(key,value){try{localStorage.setItem(key,value)}catch(e){toast("浏览器存储不可用，本次修改不会跨刷新保留。")}}
+function saveOnboardingDraft(){const fields=[...document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboarding .onboarding-grid select,#view-onboarding .onboarding-grid textarea")];writeStored("rgs-geo-onboarding-"+activeClient,JSON.stringify(fields.map(el=>el.value)))}
+function restoreOnboardingDraft(){const raw=readStored("rgs-geo-onboarding-"+activeClient);if(!raw)return;try{const values=JSON.parse(raw);const fields=[...document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboarding .onboarding-grid select,#view-onboarding .onboarding-grid textarea")];fields.forEach((el,i)=>{if(typeof values[i]==="string")el.value=values[i]})}catch(e){}}
 const workspaceButton=document.getElementById("workspaceButton");
 const workspaceMenu=document.getElementById("workspaceMenu");
 workspaceButton.addEventListener("click",()=>{
@@ -64,6 +69,7 @@ const clientProfiles={"nova":{"name":"Nova Industrial","meta":"汽车冲压模�
 function applyClientContext(id,notify=true){
  const d=clientProfiles[id]; if(!d)return;
  activeClient=id;
+ writeStored("rgs-geo-active-client",id);
  document.querySelectorAll("#workspaceMenu [data-client-select]").forEach(button=>button.classList.toggle("active",button.dataset.clientSelect===id));
  document.querySelectorAll("[data-client-card]").forEach(card=>card.classList.toggle("selected",card.dataset.clientCard===id));
  document.querySelectorAll("#projectTable tbody tr").forEach(row=>row.hidden=row.dataset.client!==id);
@@ -91,9 +97,11 @@ function applyClientContext(id,notify=true){
  if(projectName)projectName.value=d.name;
  const projectIntro=document.querySelector("#view-onboarding .onboarding-grid input");
  if(projectIntro)projectIntro.value=d.name;
+ restoreOnboardingDraft();
  if(notify)toast("已切换客户："+d.name+"。当前页面已加载该客户对应的演示样本。");
 }
-applyClientContext("nova",false);
+const savedClient=readStored("rgs-geo-active-client","nova");
+applyClientContext(clientProfiles[savedClient]?savedClient:"nova",false);
 document.querySelectorAll("[data-client-select],[data-project-open]").forEach(button=>button.addEventListener("click",()=>{
  const id=button.dataset.clientSelect||button.dataset.projectOpen;
  applyClientContext(id);
@@ -103,4 +111,4 @@ document.querySelectorAll("[data-client-select],[data-project-open]").forEach(bu
  }
  if(button.hasAttribute("data-project-open"))showView("overview");
 }));
-document.getElementById("switchClientContext")?.addEventListener("click",()=>showView("projects"));
+document.getElementById("switchClientContext")?.addEventListener("click",()=>{workspaceMenu.hidden=false;workspaceButton.setAttribute("aria-expanded","true");workspaceButton.focus()});
