@@ -21,11 +21,19 @@
       </a>
       <div class="workspace-switch">
         <span class="overline">WORKSPACE</span>
-        <button class="workspace-button" id="workspaceButton">
+        <button class="workspace-button" id="workspaceButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="workspaceMenu">
           <span class="workspace-avatar">N</span>
           <span class="workspace-text"><b>Nova Industrial</b><small>品牌监测项目</small></span>
           <span class="chevron">⌄</span>
         </button>
+        <div class="workspace-menu" id="workspaceMenu" hidden>
+          <div class="workspace-menu-heading">切换客户项目</div>
+          <button type="button" data-client-select="nova"><span class="menu-client-avatar">N</span><span><b>Nova Industrial</b><small>汽车冲压模具</small></span><i>✓</i></button>
+          <button type="button" data-client-select="everbright"><span class="menu-client-avatar blue">E</span><span><b>Everbright Components</b><small>精密金属零部件</small></span><i>✓</i></button>
+          <button type="button" data-client-select="mechatek"><span class="menu-client-avatar teal">M</span><span><b>MechaTek Systems</b><small>工业自动化设备</small></span><i>✓</i></button>
+          <button type="button" data-client-select="northstar"><span class="menu-client-avatar amber">N</span><span><b>Northstar Tooling</b><small>精密模具</small></span><i>✓</i></button>
+          <div class="workspace-menu-footer">演示项目 · 数据为示例</div>
+        </div>
       </div>
       <div class="nav-group">
         <span class="overline">分析工作台</span>
