@@ -58,3 +58,8 @@ body{min-width:320px}
 @media(max-width:900px){html,body{overflow:auto;height:auto}.app-shell{height:auto;min-height:100dvh;overflow:visible}.main-area{height:auto;min-height:100dvh;overflow:visible}.content-wrap{height:auto;overflow:visible}.sidebar{z-index:50}}
 @media(max-width:620px){.active-client-context{flex-wrap:wrap;gap:6px}.active-client-context button{margin-left:auto}.active-client-context #activeClientMeta{flex-basis:100%;padding-left:16px}}
 @media(max-height:760px) and (min-width:901px){.sidebar{padding-bottom:28px}.content-wrap{padding-top:15px;padding-bottom:24px}.topbar{flex-basis:58px}}
+
+/* Keep sidebar sections at natural height so the navigation can scroll */
+.sidebar>*{flex-shrink:0}
+.sidebar-bottom{margin-top:auto}
+.sidebar .main-nav{flex-shrink:0}
