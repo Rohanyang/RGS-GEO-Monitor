@@ -73,46 +73,76 @@ const platformSamples={"nova":{"rates":[82.6,74.2,71.8,63.1,50.4],"samples":[342
 const clientMonitoringMeta={nova:["12/14 10:42","12/14 09:18","12/13 17:36"],everbright:["12/14 11:06","12/13 16:20","12/13 10:14"],mechatek:["12/14 08:55","12/13 14:32","12/12 16:08"],northstar:["12/14 10:12","12/13 15:44","12/12 09:26"]};
 
 const clientTrendProfiles={
- nova:{base:68.4,slope:0.34,volatility:5.8,phase:0.4,pattern:[-3,1,-2,4,0,5,-1,3,2,-2,4,1,5,-1,3]},
- everbright:{base:42.7,slope:0.12,volatility:7.2,phase:1.7,pattern:[5,2,-4,1,-6,3,6,-2,4,-5,2,5,-3,1,0]},
- mechatek:{base:18.2,slope:0.48,volatility:4.4,phase:2.8,pattern:[-5,-2,1,4,-1,5,2,-3,4,1,-2,5,3,-1,2]},
- northstar:{base:26.5,slope:0.2,volatility:6.6,phase:4.1,pattern:[3,-4,2,6,-3,1,-5,4,2,-2,5,-1,3,-4,2]}
+ nova:{base:68.4,slope:0.28,volatility:5.8,phase:0.4,pattern:[-3,1,-2,4,0,5,-1,3,2,-2,4,1,5,-1,3]},
+ everbright:{base:42.7,slope:-0.08,volatility:7.2,phase:1.7,pattern:[5,2,-4,1,-6,3,6,-2,4,-5,2,5,-3,1,0]},
+ mechatek:{base:18.2,slope:0.42,volatility:4.4,phase:2.8,pattern:[-5,-2,1,4,-1,5,2,-3,4,1,-2,5,3,-1,2]},
+ northstar:{base:26.5,slope:0.14,volatility:6.6,phase:4.1,pattern:[3,-4,2,6,-3,1,-5,4,2,-2,5,-1,3,-4,2]}
+};
+const platformTrendTraits={
+ nova:[[0.34,4.2,0.2],[0.12,5.1,1.4],[0.28,6.2,2.7],[-0.16,4.7,3.8],[0.05,5.6,5.1]],
+ everbright:[[-0.18,5.8,1.1],[0.26,4.5,2.3],[0.08,6.4,3.5],[-0.12,5.2,4.6],[0.19,4.8,5.7]],
+ mechatek:[[0.22,3.8,2.1],[-0.14,4.9,3.2],[0.38,5.7,4.4],[0.06,4.1,5.5],[-0.2,5.3,0.6]],
+ northstar:[[-0.1,5.1,3.1],[0.18,6.2,4.2],[-0.22,4.4,5.3],[0.3,5.5,0.8],[0.04,4.8,1.9]]
 };
 const trendRangeState={value:"30"};
-function trendSeries(client,range,offset=0){
- const p=clientTrendProfiles[client]||clientTrendProfiles.nova,n=Number(range),count=n;
- return Array.from({length:count},(_,i)=>{
-  const progress=i/(count-1||1),wave=Math.sin((i+p.phase*3+offset*1.8)*0.61)*p.volatility*0.52;
-  const cycle=Math.cos((i+p.phase+offset)*0.27)*p.volatility*0.3;
-  const detail=p.pattern[(i+offset*3)%p.pattern.length]*(0.38+0.62*Math.sin(progress*Math.PI));
+function trendSeries(client,range){
+ const p=clientTrendProfiles[client]||clientTrendProfiles.nova,n=Number(range);
+ return Array.from({length:n},(_,i)=>{
+  const progress=i/(n-1||1),wave=Math.sin((i+p.phase*3)*0.61)*p.volatility*0.52;
+  const cycle=Math.cos((i+p.phase)*0.27)*p.volatility*0.3;
+  const detail=p.pattern[i%p.pattern.length]*(0.38+0.62*Math.sin(progress*Math.PI));
   const longWave=Math.sin((progress*2.6+p.phase)*Math.PI)*p.volatility*0.34;
-  return Math.max(2,Math.min(96,p.base+p.slope*(progress*n-n*0.48)+wave+cycle+detail+longWave+offset*0.6));
+  return Math.max(2,Math.min(96,p.base+p.slope*(progress-0.5)*Math.sqrt(n)*2.4+wave+cycle+detail+longWave));
+ });
+}
+function platformTrendSeries(client,index,range){
+ const rates=platformSamples[client]||platformSamples.nova,traits=(platformTrendTraits[client]||platformTrendTraits.nova)[index];
+ const [slope,volatility,phase]=traits,base=rates.rates[index],pattern=clientTrendProfiles[client].pattern;
+ return Array.from({length:range},(_,i)=>{
+  const progress=i/(range-1||1),wave=Math.sin((i+phase*4)*0.49)*volatility*0.58;
+  const cycle=Math.cos((i*0.31+phase)*0.83)*volatility*0.34;
+  const detail=pattern[(i+index*3)%pattern.length]*(0.25+0.75*Math.sin(progress*Math.PI));
+  const drift=slope*(progress-0.5)*Math.sqrt(range)*2.1;
+  return Math.max(2,Math.min(98,base+drift+wave+cycle+detail));
  });
 }
 function svgLine(values,width,height,pad,min=0,max=100){
  const x=i=>pad+i*(width-pad*2)/(values.length-1||1),y=v=>height-pad-(v-min)/(max-min)*(height-pad*2);
  return {path:values.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" "),lastX:x(values.length-1),lastY:y(values[values.length-1]),y};
 }
+function trendTickLabels(days){
+ const now=new Date(),fmt=new Intl.DateTimeFormat("zh-CN",{month:"2-digit",day:"2-digit"});
+ return Array.from({length:7},(_,i)=>{
+  const date=new Date(now);date.setDate(now.getDate()-Math.round((days-1)*(6-i)/6));
+  return i===6?"今天":fmt.format(date);
+ });
+}
 function renderClientTrends(id,range=trendRangeState.value){
- trendRangeState.value=String(range);const days=Number(range),brand=trendSeries(id,days),width=760,height=190,pad=10;
- const line=svgLine(brand,width,height,pad),area=line.path+" L"+(width-pad)+" "+(height-pad)+" L"+pad+" "+(height-pad)+"Z";
+ const days=[7,30,90].includes(Number(range))?Number(range):30;
+ trendRangeState.value=String(days);
+ const brand=trendSeries(id,days),width=760,height=190,pad=10,line=svgLine(brand,width,height,pad);
+ const area=line.path+" L"+(width-pad)+" "+(height-pad)+" L"+pad+" "+(height-pad)+"Z";
  const grid=[0,25,50,75,100].map(v=>'<line x1="0" x2="'+width+'" y1="'+line.y(v)+'" y2="'+line.y(v)+'" stroke="#edf0f5" stroke-dasharray="4 5"/>').join("");
- const start=new Date(2026,11,15-days),labels=days===7?["第 1 天","第 2 天","第 3 天","第 4 天","第 5 天","第 6 天","今天"]:days===30?["第 1 天","第 5 天","第 10 天","第 15 天","第 20 天","第 25 天","今天"]:["第 1 天","第 15 天","第 30 天","第 45 天","第 60 天","第 75 天","今天"];
- const ticks=labels.map((v,i)=>'<span>'+v+'</span>').join("");
+ const ticks=trendTickLabels(days).map(v=>'<span>'+v+'</span>').join("");
  const chart=document.getElementById("brandTrendChart");
- if(chart)chart.innerHTML='<div class="y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="brandTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7067f0" stop-opacity=".2"/><stop offset="100%" stop-color="#7067f0" stop-opacity="0"/></linearGradient></defs>'+grid+'<path d="'+area+'" fill="url(#brandTrendFill)"/><path d="'+line.path+'" fill="none" stroke="#7067f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+line.lastX+'" cy="'+line.lastY+'" r="4" fill="#7067f0"/></svg><div class="x-labels">'+ticks+'</div>';
+ if(chart)chart.innerHTML='<div class="y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-label="最近 '+days+' 天品牌提及率按日变化"><defs><linearGradient id="brandTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7067f0" stop-opacity=".2"/><stop offset="100%" stop-color="#7067f0" stop-opacity="0"/></linearGradient></defs>'+grid+'<path d="'+area+'" fill="url(#brandTrendFill)"/><path d="'+line.path+'" fill="none" stroke="#7067f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+line.lastX+'" cy="'+line.lastY+'" r="4" fill="#7067f0"/></svg><div class="x-labels">'+ticks+'</div>';
  const avg=brand.reduce((a,b)=>a+b,0)/brand.length,change=brand[brand.length-1]-brand[0];
  const average=document.getElementById("brandTrendAverage"),changeEl=document.getElementById("brandTrendChange"),caption=document.getElementById("brandTrendCaption");
- if(average)average.textContent=avg.toFixed(1)+"%";if(changeEl){changeEl.textContent=(change>=0?"↗ ":"↘ ")+Math.abs(change).toFixed(1)+"%";changeEl.className="trend "+(change>=0?"up":"down");}if(caption)caption.textContent="最近 "+days+" 天 · 日均品牌提及率";
+ if(average)average.textContent=avg.toFixed(1)+"%";
+ if(changeEl){changeEl.textContent=(change>=0?"↗ ":"↘ ")+Math.abs(change).toFixed(1)+" 个百分点";changeEl.className="trend "+(change>=0?"up":"down");}
+ if(caption)caption.textContent="最近 "+days+" 天 · 日均品牌提及率 · "+days+" 个日度样本点";
  const platformChart=document.getElementById("platformTrendChart"),legend=document.getElementById("platformTrendLegend");
  if(platformChart&&legend){
   const data=platformSamples[id]||platformSamples.nova;
-  const platformSeries=data.rates.map((rate,i)=>trendSeries(id,days,i+1).map((v,j)=>Math.max(2,Math.min(98,v+(rate-clientTrendProfiles[id].base)*0.45+(i-2)*2.1+(j/(days-1||1))*(rate-clientTrendProfiles[id].base)*0.12))));
-  const lines=platformSeries.map((series,i)=>{const g=svgLine(series,width,height,pad);return '<path d="'+g.path+'" fill="none" stroke="'+platformColors[i]+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+g.lastX+'" cy="'+g.lastY+'" r="3" fill="'+platformColors[i]+'"/>'}).join("");
-  platformChart.innerHTML='<div class="platform-chart-y"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true">'+grid+lines+'</svg><div class="platform-chart-x">'+ticks+'</div>';
+  const platformSeries=data.rates.map((rate,i)=>platformTrendSeries(id,i,days));
+  const lines=platformSeries.map((series,i)=>{const g=svgLine(series,width,height,pad);return '<path d="'+g.path+'" fill="none" stroke="'+platformColors[i]+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><title>'+platformNames[i]+'</title></path><circle cx="'+g.lastX+'" cy="'+g.lastY+'" r="3" fill="'+platformColors[i]+'"/>'}).join("");
+  platformChart.innerHTML='<div class="platform-chart-y"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-label="最近 '+days+' 天各 AI 平台提及率对比">'+grid+lines+'</svg><div class="platform-chart-x">'+ticks+'</div>';
   legend.innerHTML=platformNames.map((name,i)=>'<span><i style="background:'+platformColors[i]+'"></i>'+name+'</span>').join("");
   document.querySelectorAll("#view-overview .platform-row").forEach((row,i)=>{if(i>=5)return;const rate=data.rates[i],sample=Math.round(data.samples[i]*days/30);const small=row.querySelector(".platform-info small"),strong=row.querySelector("strong"),bar=row.querySelector(".bar-track i");if(small)small.textContent=sample+" 条样本";if(strong)strong.textContent=rate.toFixed(1)+"%";if(bar)bar.style.width=rate+"%";});
  }
+ const rangeSelect=document.getElementById("trendRange"),dateSelect=document.getElementById("dateFilter");
+ if(rangeSelect&&rangeSelect.value!==String(days))rangeSelect.value=String(days);
+ if(dateSelect&&dateSelect.value!==String(days))dateSelect.value=String(days);
 }
 function renderPlatformTrend(id){renderClientTrends(id,trendRangeState.value);}
 
