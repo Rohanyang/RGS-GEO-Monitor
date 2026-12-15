@@ -11,6 +11,7 @@ RGS GEO Monitor is an early-stage GEO workspace for organizing AI answer samples
 - **Overview:** sample volume, brand mention rate, citation URL/domain counts, platform breakdown, and time trend.
 - **AI Monitoring:** capture, search, inspect, and delete original answer observations with provenance metadata.
 - **Prompt Library:** maintain reusable questions by intent, language, and priority; associate samples with saved prompts.
+- **Evidence Review:** extract literal brand/competitor matches and URLs, then store human-reviewed brand context, factual accuracy, competitor presentation, issue labels, and reviewer notes against each original observation.
 - **Competitive Intelligence:** compare literal brand/competitor mentions across the same observation set.
 - **Source Intelligence:** extract citation URLs and domains, with platform and prompt context.
 - **Report Center:** export observation evidence and source datasets as CSV / JSON.
@@ -59,6 +60,7 @@ For useful comparisons, keep the prompt set, platform, model/search mode, region
 - [x] Manual observation capture and provenance
 - [x] Mention and citation extraction
 - [x] Competitor comparison and CSV/JSON exports
+- [x] Rule-based evidence extraction with persistent human review records
 - [ ] Semantic brand/entity matching with human review
 - [ ] Scheduled monitoring via official APIs / authorized providers
 - [ ] Multi-user authentication, role permissions, and cloud database
