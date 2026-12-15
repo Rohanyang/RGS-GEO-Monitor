@@ -58,7 +58,7 @@ Evidence review is split into deterministic extraction signals and human-authore
 
 The current MVP does not make outbound requests to AI platforms. An official API result must not be presented as a consumer-facing AI search result unless that difference is explicit.
 
-## Frontend-to-backend integration boundary\n\nThe static frontend may run without a server. A small optional client in `frontend/api-client.js` defines a versioned `/api/v1` boundary for projects, prompts, tasks, runs, observations, and reviews. The client is not wired into the existing demo CRUD flows and does not imply that a backend is deployed. See `docs/API_CONTRACT.md` for request/response conventions, provenance fields, and endpoint definitions.\n\n## Production SaaS evolution
+## Frontend-to-backend integration boundary\n\nThe static frontend may run without a server. A small optional client in `frontend/api-client.js` defines a versioned `/api/v1` boundary for projects, prompts, tasks, runs, observations, and reviews. `frontend/data-service.js` provides a shared local-storage adapter plus an opt-in remote API adapter. Existing synchronous demo CRUD continues to use local storage; remote methods are exposed but are not yet wired into those screens, avoiding an unsafe half-migration. See `docs/API_CONTRACT.md` for request/response conventions, provenance fields, and endpoint definitions.\n\n## Production SaaS evolution
 
 A production multi-tenant service should separate the UI, API, workers, and persistence:
 
