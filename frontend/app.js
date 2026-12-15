@@ -29,8 +29,8 @@ document.querySelectorAll('[data-action="save-settings"]').forEach(el=>el.addEve
 document.querySelectorAll('[data-action="save-onboarding"]').forEach(el=>el.addEventListener("click",()=>{saveOnboardingDraft();toast("项目草案已保存到当前浏览器。更换设备或清理浏览器数据后不会自动同步。")}));
 document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboarding .onboarding-grid select,#view-onboarding .onboarding-grid textarea").forEach(el=>{el.addEventListener("input",saveOnboardingDraft);el.addEventListener("change",saveOnboardingDraft)});
 document.getElementById("modalSubmit").addEventListener("click",()=>{const q=document.getElementById("modalQuestion").value.trim();if(!q){toast("请先填写问题或任务名称");return}closeModal();document.getElementById("modalQuestion").value="";toast("演示记录已创建；真实任务调度与采集尚未接入。")});
-document.getElementById("dateFilter").addEventListener("change",e=>toast("已切换到最近 "+e.target.value+" 天视图（演示数据）"));
-document.getElementById("trendRange").addEventListener("click",()=>toast("趋势图时间范围控件将在后续数据版本中启用"));
+document.getElementById("dateFilter").addEventListener("change",e=>{const range=document.getElementById("trendRange");if(range)range.value=e.target.value;renderClientTrends(activeClient,e.target.value);});
+document.getElementById("trendRange").addEventListener("change",e=>{const filter=document.getElementById("dateFilter");if(filter)filter.value=e.target.value;renderClientTrends(activeClient,e.target.value);});
 const search=document.getElementById("monitorSearch");if(search)search.addEventListener("input",()=>{const q=search.value.toLowerCase();document.querySelectorAll("#monitorTable tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(q)?"":"none")});
 
 
@@ -71,16 +71,51 @@ const platformNames=["ChatGPT","Gemini","Perplexity","DeepSeek","豆包"];
 const platformColors=["#7668ef","#2797d5","#18a889","#e49a43","#df6a91"];
 const platformSamples={"nova":{"rates":[82.6,74.2,71.8,63.1,50.4],"samples":[342,286,214,198,156],"trend":[[48,52,50,56,59,61,64,62,66,68,70,73,76,82],[41,43,45,48,50,52,55,57,60,62,65,68,70,74],[38,40,42,44,48,51,53,55,58,60,63,65,68,72],[34,36,39,42,44,46,49,51,54,56,58,60,61,63],[25,28,31,33,36,38,40,42,44,46,47,49,50,50]]},"everbright":{"rates":[58.4,64.8,49.6,42.3,37.1],"samples":[168,144,122,96,82],"trend":[[35,38,39,41,43,44,46,48,50,51,53,55,57,58],[39,42,44,47,50,52,54,56,58,60,61,63,64,65],[28,30,32,34,36,38,40,42,44,45,46,47,48,50],[22,24,26,28,30,32,34,36,38,39,40,41,42,42],[18,20,22,24,26,28,30,32,33,34,35,36,37,37]]},"mechatek":{"rates":[44.2,39.8,52.6,31.4,28.7],"samples":[76,68,84,52,44],"trend":[[18,20,22,24,25,27,29,31,34,36,38,40,42,44],[22,24,25,27,29,31,33,34,35,36,37,38,39,40],[25,28,30,32,34,36,39,42,44,46,48,50,51,53],[12,14,16,18,20,22,24,26,27,28,29,30,31,31],[10,12,14,16,18,20,22,23,24,25,26,27,28,29]]},"northstar":{"rates":[36.5,48.2,41.7,55.3,29.6],"samples":[62,74,58,88,42],"trend":[[16,18,20,22,24,26,28,29,31,32,34,35,36,37],[24,26,28,30,32,34,36,38,40,42,44,46,47,48],[18,20,23,25,27,29,31,33,35,37,38,39,41,42],[26,28,31,34,37,40,43,46,48,50,52,54,55,55],[12,14,16,18,20,22,23,24,25,26,27,28,29,30]]}};
 const clientMonitoringMeta={nova:["12/14 10:42","12/14 09:18","12/13 17:36"],everbright:["12/14 11:06","12/13 16:20","12/13 10:14"],mechatek:["12/14 08:55","12/13 14:32","12/12 16:08"],northstar:["12/14 10:12","12/13 15:44","12/12 09:26"]};
-function renderPlatformTrend(id){
- const chart=document.getElementById("platformTrendChart"),legend=document.getElementById("platformTrendLegend");if(!chart||!legend)return;
- const data=platformSamples[id]||platformSamples.nova;const width=760,height=174,pad=12,max=100,min=0;
- const y=v=>height-pad-(v-min)/(max-min)*(height-pad*2);const x=i=>pad+i*(width-pad*2)/(13);
- const paths=data.trend.map((series,i)=>{const d=series.map((v,j)=>(j?"L":"M")+x(j).toFixed(1)+" "+y(v).toFixed(1)).join(" ");return '<path d="'+d+'" fill="none" stroke="'+platformColors[i]+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+x(13)+'" cy="'+y(series[13])+'" r="3.2" fill="'+platformColors[i]+'"/>'}).join("");
- const grid=[20,40,60,80].map(v=>'<line x1="0" x2="'+width+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#edf0f5" stroke-dasharray="4 5"/>').join("");
- chart.innerHTML='<div class="platform-chart-y"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true">'+grid+paths+'</svg><div class="platform-chart-x"><span>12/01</span><span>12/04</span><span>12/07</span><span>12/10</span><span>12/14</span></div>';
- legend.innerHTML=platformNames.map((name,i)=>'<span><i style="background:'+platformColors[i]+'"></i>'+name+'</span>').join("");
- document.querySelectorAll("#view-overview .platform-row").forEach((row,i)=>{if(i>=5)return;const rate=data.rates[i],sample=data.samples[i];const small=row.querySelector(".platform-info small"),strong=row.querySelector("strong"),bar=row.querySelector(".bar-track i");if(small)small.textContent=sample+" 条样本";if(strong)strong.textContent=rate.toFixed(1)+"%";if(bar)bar.style.width=rate+"%";});
+
+const clientTrendProfiles={
+ nova:{base:68.4,slope:0.34,volatility:5.8,phase:0.4,pattern:[-3,1,-2,4,0,5,-1,3,2,-2,4,1,5,-1,3]},
+ everbright:{base:42.7,slope:0.12,volatility:7.2,phase:1.7,pattern:[5,2,-4,1,-6,3,6,-2,4,-5,2,5,-3,1,0]},
+ mechatek:{base:18.2,slope:0.48,volatility:4.4,phase:2.8,pattern:[-5,-2,1,4,-1,5,2,-3,4,1,-2,5,3,-1,2]},
+ northstar:{base:26.5,slope:0.2,volatility:6.6,phase:4.1,pattern:[3,-4,2,6,-3,1,-5,4,2,-2,5,-1,3,-4,2]}
+};
+const trendRangeState={value:"30"};
+function trendSeries(client,range,offset=0){
+ const p=clientTrendProfiles[client]||clientTrendProfiles.nova,n=Number(range),count=n;
+ return Array.from({length:count},(_,i)=>{
+  const progress=i/(count-1||1),wave=Math.sin((i+p.phase*3+offset*1.8)*0.61)*p.volatility*0.52;
+  const cycle=Math.cos((i+p.phase+offset)*0.27)*p.volatility*0.3;
+  const detail=p.pattern[(i+offset*3)%p.pattern.length]*(0.38+0.62*Math.sin(progress*Math.PI));
+  const longWave=Math.sin((progress*2.6+p.phase)*Math.PI)*p.volatility*0.34;
+  return Math.max(2,Math.min(96,p.base+p.slope*(progress*n-n*0.48)+wave+cycle+detail+longWave+offset*0.6));
+ });
 }
+function svgLine(values,width,height,pad,min=0,max=100){
+ const x=i=>pad+i*(width-pad*2)/(values.length-1||1),y=v=>height-pad-(v-min)/(max-min)*(height-pad*2);
+ return {path:values.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" "),lastX:x(values.length-1),lastY:y(values[values.length-1]),y};
+}
+function renderClientTrends(id,range=trendRangeState.value){
+ trendRangeState.value=String(range);const days=Number(range),brand=trendSeries(id,days),width=760,height=190,pad=10;
+ const line=svgLine(brand,width,height,pad),area=line.path+" L"+(width-pad)+" "+(height-pad)+" L"+pad+" "+(height-pad)+"Z";
+ const grid=[0,25,50,75,100].map(v=>'<line x1="0" x2="'+width+'" y1="'+line.y(v)+'" y2="'+line.y(v)+'" stroke="#edf0f5" stroke-dasharray="4 5"/>').join("");
+ const start=new Date(2026,11,15-days),labels=days===7?["第 1 天","第 2 天","第 3 天","第 4 天","第 5 天","第 6 天","今天"]:days===30?["第 1 天","第 5 天","第 10 天","第 15 天","第 20 天","第 25 天","今天"]:["第 1 天","第 15 天","第 30 天","第 45 天","第 60 天","第 75 天","今天"];
+ const ticks=labels.map((v,i)=>'<span>'+v+'</span>').join("");
+ const chart=document.getElementById("brandTrendChart");
+ if(chart)chart.innerHTML='<div class="y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="brandTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7067f0" stop-opacity=".2"/><stop offset="100%" stop-color="#7067f0" stop-opacity="0"/></linearGradient></defs>'+grid+'<path d="'+area+'" fill="url(#brandTrendFill)"/><path d="'+line.path+'" fill="none" stroke="#7067f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+line.lastX+'" cy="'+line.lastY+'" r="4" fill="#7067f0"/></svg><div class="x-labels">'+ticks+'</div>';
+ const avg=brand.reduce((a,b)=>a+b,0)/brand.length,change=brand[brand.length-1]-brand[0];
+ const average=document.getElementById("brandTrendAverage"),changeEl=document.getElementById("brandTrendChange"),caption=document.getElementById("brandTrendCaption");
+ if(average)average.textContent=avg.toFixed(1)+"%";if(changeEl){changeEl.textContent=(change>=0?"↗ ":"↘ ")+Math.abs(change).toFixed(1)+"%";changeEl.className="trend "+(change>=0?"up":"down");}if(caption)caption.textContent="最近 "+days+" 天 · 日均品牌提及率";
+ const platformChart=document.getElementById("platformTrendChart"),legend=document.getElementById("platformTrendLegend");
+ if(platformChart&&legend){
+  const data=platformSamples[id]||platformSamples.nova;
+  const platformSeries=data.rates.map((rate,i)=>trendSeries(id,days,i+1).map((v,j)=>Math.max(2,Math.min(98,v+(rate-clientTrendProfiles[id].base)*0.45+(i-2)*2.1+(j/(days-1||1))*(rate-clientTrendProfiles[id].base)*0.12))));
+  const lines=platformSeries.map((series,i)=>{const g=svgLine(series,width,height,pad);return '<path d="'+g.path+'" fill="none" stroke="'+platformColors[i]+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+g.lastX+'" cy="'+g.lastY+'" r="3" fill="'+platformColors[i]+'"/>'}).join("");
+  platformChart.innerHTML='<div class="platform-chart-y"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true">'+grid+lines+'</svg><div class="platform-chart-x">'+ticks+'</div>';
+  legend.innerHTML=platformNames.map((name,i)=>'<span><i style="background:'+platformColors[i]+'"></i>'+name+'</span>').join("");
+  document.querySelectorAll("#view-overview .platform-row").forEach((row,i)=>{if(i>=5)return;const rate=data.rates[i],sample=Math.round(data.samples[i]*days/30);const small=row.querySelector(".platform-info small"),strong=row.querySelector("strong"),bar=row.querySelector(".bar-track i");if(small)small.textContent=sample+" 条样本";if(strong)strong.textContent=rate.toFixed(1)+"%";if(bar)bar.style.width=rate+"%";});
+ }
+}
+function renderPlatformTrend(id){renderClientTrends(id,trendRangeState.value);}
+
 function renderOverviewClient(id,d){
  const overviewCompetitors=document.querySelectorAll("#view-overview .competitor-item");if(overviewCompetitors[0]){overviewCompetitors[0].querySelector("b").textContent=d.name;overviewCompetitors[0].querySelector("strong").textContent=d.mention+"%";overviewCompetitors[0].querySelector("i").style.width=d.mention+"%";}
  d.competitors.slice(0,3).forEach((name,i)=>{const item=overviewCompetitors[i+1];if(!item)return;item.querySelector(".competitor-label span").textContent=name;item.querySelector("strong").textContent=d.competitorRates[i]+"%";item.querySelector(".competitor-track i").style.width=d.competitorRates[i]+"%";});
