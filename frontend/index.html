@@ -125,19 +125,9 @@
 
           <div class="dashboard-grid">
             <section class="panel trend-panel">
-              <div class="panel-heading"><div><h2>AI 搜索可见性趋势</h2><p>品牌提及率 · 按日统计</p></div><div class="legend"><span><i class="legend-dot violet"></i>品牌提及率</span><button class="select-button" id="trendRange">近 30 天⌄</button></div></div>
-              <div class="chart-summary"><b>68.4%</b><span class="trend up">↗ 8.6%</span><small>当前周期平均提及率</small></div>
-              <div class="line-chart">
-                <div class="y-labels"><span>80%</span><span>60%</span><span>40%</span><span>20%</span><span>0%</span></div>
-                <svg viewBox="0 0 760 205" preserveAspectRatio="none" role="img" aria-label="品牌提及率趋势图">
-                  <defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7067f0" stop-opacity=".18"/><stop offset="100%" stop-color="#7067f0" stop-opacity="0"/></linearGradient></defs>
-                  <g class="grid-lines"><path d="M0 10H760 M0 55H760 M0 100H760 M0 145H760 M0 190H760"/></g>
-                  <path class="chart-area" d="M0 130 C35 125 40 116 70 120 S115 105 140 110 S185 88 210 96 S250 91 280 85 S325 94 350 78 S390 70 420 76 S465 52 490 64 S535 49 560 55 S600 35 630 44 S675 29 700 35 S735 20 760 18 L760 190 L0 190Z"/>
-                  <path class="chart-line" d="M0 130 C35 125 40 116 70 120 S115 105 140 110 S185 88 210 96 S250 91 280 85 S325 94 350 78 S390 70 420 76 S465 52 490 64 S535 49 560 55 S600 35 630 44 S675 29 700 35 S735 20 760 18"/>
-                  <circle cx="560" cy="55" r="4"/><circle cx="760" cy="18" r="4"/>
-                </svg>
-                <div class="x-labels"><span>11/15</span><span>11/20</span><span>11/25</span><span>11/30</span><span>12/05</span><span>12/10</span><span>12/14</span></div>
-              </div>
+              <div class="panel-heading"><div><h2>AI 搜索可见性趋势</h2><p>品牌提及率 · 按日统计</p></div><div class="legend"><span><i class="legend-dot violet"></i>品牌提及率</span><select class="select-button trend-range-select" id="trendRange" aria-label="趋势图时间范围"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select></div></div>
+              <div class="chart-summary"><b id="brandTrendAverage">68.4%</b><span class="trend up" id="brandTrendChange">↗ 8.6%</span><small id="brandTrendCaption">最近 30 天 · 日均品牌提及率</small></div>
+              <div class="line-chart" id="brandTrendChart" role="img" aria-label="当前客户品牌提及率趋势图"></div>
               <div class="platform-trend-block">
                 <div class="platform-trend-heading"><div><b>各 AI 平台曝光趋势</b><small>平台品牌提及率 · 同一时间轴对比</small></div><span class="trend-note">演示样本</span></div>
                 <div class="platform-trend-legend" id="platformTrendLegend"></div>
