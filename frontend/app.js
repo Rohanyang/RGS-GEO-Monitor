@@ -4,7 +4,7 @@ const breadcrumb=document.getElementById("breadcrumbCurrent");
 const labels={overview:"品牌总览",monitoring:"AI 回答监测",evidence:"证据审核",prompts:"问题库",competitors:"竞品分析",sources:"引用来源",reports:"报告中心",settings:"品牌设置",diagnosis:"合作前 · 品牌诊断",onboarding:"合作后 · 项目启动",execution:"GEO 执行工作台",deliverables:"客户交付物",projects:"客户项目管理"};
 const toastEl=document.getElementById("toast");let toastTimer;
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2800)}
-function showView(name){views.forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));navItems.forEach(n=>n.classList.toggle("active",n.dataset.view===name));breadcrumb.textContent=labels[name]||"品牌总览";document.querySelector(".sidebar").classList.remove("open");document.querySelector(".content-wrap").scrollTo({top:0,behavior:"smooth"});try{localStorage.setItem("rgs-geo-active-view",name)}catch(e){}}
+function showView(name){views.forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));navItems.forEach(n=>n.classList.toggle("active",n.dataset.view===name));breadcrumb.textContent=labels[name]||"品牌总览";document.querySelector(".sidebar").classList.remove("open");document.querySelector(".content-wrap").scrollTo({top:0,behavior:"smooth"});try{RGSDataService.local.setItem("rgs-geo-active-view",name)}catch(e){}}
 navItems.forEach(item=>item.addEventListener("click",()=>showView(item.dataset.view)));
 document.querySelectorAll("[data-view-link]").forEach(el=>el.addEventListener("click",()=>showView(el.dataset.viewLink)));
 document.getElementById("mobileMenu").addEventListener("click",()=>document.querySelector(".sidebar").classList.toggle("open"));
@@ -39,7 +39,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 function promptStorageKey(){return "rgs-geo-prompts-"+activeClient}
 function taskStorageKey(){return "rgs-geo-monitor-tasks-"+activeClient}
 function readPrompts(){
- try{const saved=JSON.parse(localStorage.getItem(promptStorageKey())||"null");if(Array.isArray(saved))return saved.map((x,i)=>({...x,id:x.id||("legacy-"+activeClient+"-"+i)}))}catch(e){}
+ try{const saved=JSON.parse(RGSDataService.local.getItem(promptStorageKey())||"null");if(Array.isArray(saved))return saved.map((x,i)=>({...x,id:x.id||("legacy-"+activeClient+"-"+i)}))}catch(e){}
  const samples={
   nova:[{q:"Who are reliable automotive stamping die suppliers in China?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},{q:"中国精密冲压模具制造商有哪些？",intent:"品类推荐",lang:"中文",priority:"高",status:"监测中"},{q:"How to evaluate a progressive die manufacturer?",intent:"采购决策",lang:"English",priority:"中",status:"监测中"},{q:"汽车冲压模具的精度和寿命如何判断？",intent:"产品能力",lang:"中文",priority:"中",status:"监测中"}],
   everbright:[{q:"Who supplies precision metal stamping components for automotive OEMs?",intent:"供应商筛选",lang:"English",priority:"高",status:"监测中"},{q:"精密金属冲压件加工厂如何选择？",intent:"采购决策",lang:"中文",priority:"高",status:"监测中"},{q:"What tolerances can precision metal components achieve?",intent:"产品能力",lang:"English",priority:"中",status:"监测中"},{q:"东南亚市场有哪些可靠的金属零部件供应商？",intent:"品类推荐",lang:"中文",priority:"中",status:"监测中"}],
@@ -48,9 +48,9 @@ function readPrompts(){
  };
  return (samples[activeClient]||samples.nova).map((x,i)=>({...x,id:"seed-"+activeClient+"-"+i}));
 }
-function writePrompts(items){try{localStorage.setItem(promptStorageKey(),JSON.stringify(items));return true}catch(e){toast("浏览器存储不可用，问题未能保存。");return false}}
-function readPromptTasks(){try{const v=JSON.parse(localStorage.getItem(taskStorageKey())||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
-function writePromptTasks(tasks){try{localStorage.setItem(taskStorageKey(),JSON.stringify(tasks));return true}catch(e){toast("浏览器存储不可用，任务未能保存。");return false}}
+function writePrompts(items){try{RGSDataService.local.setItem(promptStorageKey(),JSON.stringify(items));return true}catch(e){toast("浏览器存储不可用，问题未能保存。");return false}}
+function readPromptTasks(){try{const v=JSON.parse(RGSDataService.local.getItem(taskStorageKey())||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
+function writePromptTasks(tasks){try{RGSDataService.local.setItem(taskStorageKey(),JSON.stringify(tasks));return true}catch(e){toast("浏览器存储不可用，任务未能保存。");return false}}
 function renderPrompts(){
  const body=document.getElementById("promptTableBody");if(!body)return;
  const items=readPrompts(),q=(document.getElementById("promptSearch")?.value||"").trim().toLowerCase(),intent=document.getElementById("promptIntentFilter")?.value||"全部意图",lang=document.getElementById("promptLanguageFilter")?.value||"全部语言";
@@ -130,10 +130,10 @@ modalSubmit.addEventListener("click",()=>{
 document.querySelectorAll('[data-action="save-settings"]').forEach(el=>el.addEventListener("click",()=>{
  const fields=[...document.querySelectorAll("#view-settings .form-grid input,#view-settings .form-grid textarea")].map(x=>x.value);
  const platforms=[...document.querySelectorAll("#view-settings .platform-checks input")].map(x=>x.checked);
- try{localStorage.setItem("rgs-geo-settings-"+activeClient,JSON.stringify({fields,platforms}));toast("品牌资料与平台选择已保存到当前浏览器。")}catch(e){toast("浏览器存储不可用，设置未能保存。")}
+ try{RGSDataService.local.setItem("rgs-geo-settings-"+activeClient,JSON.stringify({fields,platforms}));toast("品牌资料与平台选择已保存到当前浏览器。")}catch(e){toast("浏览器存储不可用，设置未能保存。")}
 }));
 function restoreSettings(){
- try{const saved=JSON.parse(localStorage.getItem("rgs-geo-settings-"+activeClient)||"null");if(!saved)return;
+ try{const saved=JSON.parse(RGSDataService.local.getItem("rgs-geo-settings-"+activeClient)||"null");if(!saved)return;
  const fields=[...document.querySelectorAll("#view-settings .form-grid input,#view-settings .form-grid textarea")];
  fields.forEach((x,i)=>{if(saved.fields?.[i]!==undefined)x.value=saved.fields[i]});
  document.querySelectorAll("#view-settings .platform-checks input").forEach((x,i)=>{if(saved.platforms?.[i]!==undefined)x.checked=saved.platforms[i]});
@@ -157,8 +157,8 @@ document.getElementById("monitorTableBody")?.addEventListener("click",event=>{
 
 
 let activeClient="nova";
-function readStored(key,fallback=null){try{const value=localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}}
-function writeStored(key,value){try{localStorage.setItem(key,value)}catch(e){toast("浏览器存储不可用，本次修改不会跨刷新保留。")}}
+function readStored(key,fallback=null){try{const value=RGSDataService.local.getItem(key);return value===null?fallback:value}catch(e){return fallback}}
+function writeStored(key,value){try{RGSDataService.local.setItem(key,value)}catch(e){toast("浏览器存储不可用，本次修改不会跨刷新保留。")}}
 function saveOnboardingDraft(){const fields=[...document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboarding .onboarding-grid select,#view-onboarding .onboarding-grid textarea")];writeStored("rgs-geo-onboarding-"+activeClient,JSON.stringify(fields.map(el=>el.value)))}
 function restoreOnboardingDraft(){const raw=readStored("rgs-geo-onboarding-"+activeClient);if(!raw)return;try{const values=JSON.parse(raw);const fields=[...document.querySelectorAll("#view-onboarding .onboarding-grid input,#view-onboarding .onboarding-grid select,#view-onboarding .onboarding-grid textarea")];fields.forEach((el,i)=>{if(typeof values[i]==="string")el.value=values[i]})}catch(e){}}
 const workspaceButton=document.getElementById("workspaceButton");
