@@ -10,7 +10,7 @@ import streamlit as st
 from db import (
     create_observation, create_project, create_prompt, delete_observation,
     get_observation, get_project, init_db, list_observations, list_projects,
-    list_prompts, update_project,
+    list_prompts, update_project, update_prompt,
 )
 
 PLATFORMS = [
@@ -290,7 +290,7 @@ elif page == "AI 监测":
                         st.rerun()
 
 elif page == "问题库":
-    page_header("PROMPT LIBRARY", "问题库", "建立稳定的问题集合，让不同周期的监测结果具备可比性。")
+    page_header("PROMPT LIBRARY", "问题库", "按搜索意图、语言和优先级管理监测问题，并保持不同周期的采样口径一致。")
     with st.expander("＋ 添加监测问题", expanded=False):
         with st.form("prompt_form", clear_on_submit=True):
             question = st.text_area("问题内容", placeholder="例如：Which Chinese manufacturers specialize in precision automotive stamping dies?")
@@ -302,12 +302,63 @@ elif page == "问题库":
                     create_prompt(project["id"], question.strip(), category, language, priority)
                     st.success("问题已添加。")
                     st.rerun()
+                else:
+                    st.error("请先填写问题内容。")
+
     prompt_rows = list_prompts(project["id"])
     if prompt_rows:
-        st.dataframe(pd.DataFrame(prompt_rows)[["id", "question", "category", "language", "priority", "active", "created_at"]], use_container_width=True, hide_index=True)
-        st.caption("第一版支持问题沉淀和关联样本；批量自动向各 AI 平台提问属于后续接入官方或授权采集接口的功能。")
+        prompt_df = pd.DataFrame(prompt_rows)
+        f1, f2, f3 = st.columns([2, 1, 1])
+        with f1:
+            prompt_search = st.text_input("搜索问题", placeholder="输入关键词…")
+        with f2:
+            intent_filter = st.selectbox("意图", ["全部"] + sorted(prompt_df["category"].dropna().unique().tolist()))
+        with f3:
+            status_filter = st.selectbox("状态", ["全部", "监测中", "已停用"])
+        filtered_prompts = prompt_df.copy()
+        if prompt_search:
+            filtered_prompts = filtered_prompts[filtered_prompts["question"].str.contains(prompt_search, case=False, na=False)]
+        if intent_filter != "全部":
+            filtered_prompts = filtered_prompts[filtered_prompts["category"] == intent_filter]
+        if status_filter != "全部":
+            active_value = 1 if status_filter == "监测中" else 0
+            filtered_prompts = filtered_prompts[filtered_prompts["active"] == active_value]
+        st.caption(f"当前项目共 {len(prompt_rows)} 个问题 · 筛选后显示 {len(filtered_prompts)} 个")
+        st.dataframe(
+            filtered_prompts[["id", "question", "category", "language", "priority", "active", "created_at"]].rename(
+                columns={"id":"ID", "question":"监测问题", "category":"搜索意图", "language":"语言", "priority":"优先级", "active":"启用状态", "created_at":"创建时间"}
+            ),
+            use_container_width=True, hide_index=True
+        )
+        st.markdown('<div class="section-head">编辑问题</div>', unsafe_allow_html=True)
+        prompt_lookup = {f'#{p["id"]} · {p["question"][:65]}': p for p in prompt_rows}
+        selected_prompt_label = st.selectbox("选择需要编辑的问题", list(prompt_lookup.keys()))
+        selected_prompt = prompt_lookup[selected_prompt_label]
+        with st.form("edit_prompt_form"):
+            edited_question = st.text_area("问题内容", value=selected_prompt["question"])
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                edited_category = st.selectbox("搜索意图", ["品牌认知", "品类推荐", "供应商筛选", "产品能力", "竞品比较", "采购决策", "其他"], index=["品牌认知", "品类推荐", "供应商筛选", "产品能力", "竞品比较", "采购决策", "其他"].index(selected_prompt["category"]) if selected_prompt["category"] in ["品牌认知", "品类推荐", "供应商筛选", "产品能力", "竞品比较", "采购决策", "其他"] else 6)
+            with c2:
+                edited_language = st.selectbox("语言", ["中文", "English", "其他"], index=["中文", "English", "其他"].index(selected_prompt["language"]) if selected_prompt["language"] in ["中文", "English", "其他"] else 0)
+            with c3:
+                edited_priority = st.selectbox("优先级", ["高", "中", "低"], index=["高", "中", "低"].index(selected_prompt["priority"]) if selected_prompt["priority"] in ["高", "中", "低"] else 1)
+            edited_active = st.checkbox("加入后续监测问题集合", value=bool(selected_prompt["active"]))
+            if st.form_submit_button("保存修改", type="primary"):
+                if edited_question.strip():
+                    update_prompt(selected_prompt["id"], {
+                        "question": edited_question.strip(), "category": edited_category,
+                        "language": edited_language, "priority": edited_priority,
+                        "active": int(edited_active),
+                    })
+                    st.success("问题信息已更新。")
+                    st.rerun()
+                else:
+                    st.error("问题内容不能为空。")
+        st.caption("停用的问题会保留历史记录，但不会出现在新增回答样本的关联问题选项中。")
     else:
         empty_state("问题库还是空的", "建议先建立 20–50 个真实采购者会问的问题，再按意图分类。")
+    st.caption("批量自动向各 AI 平台提问仍需接入官方或授权采集接口；当前版本只负责问题管理和人工样本关联。")
 
 elif page == "竞品分析":
     page_header("COMPETITIVE INTELLIGENCE", "竞品可见性", "观察品牌与竞争对手在同一批 AI 回答中的出现情况。")
