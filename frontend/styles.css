@@ -188,3 +188,18 @@ body{min-width:320px}
 .evidence-empty p{font-size:10px;margin:0}
 @media(max-width:900px){.evidence-layout{grid-template-columns:1fr}.evidence-sample-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.evidence-sample-list{grid-template-columns:1fr}.evidence-form-grid{grid-template-columns:1fr}.evidence-detail-head{display:block}.evidence-detail-head .demo-label{display:inline-block;margin-top:8px}}
+
+
+/* Prompt library actions and local task queue */
+.prompt-row-actions{display:flex;flex-wrap:wrap;gap:5px;min-width:150px}
+.prompt-row-actions button{border:1px solid #e7eaf1;background:#fff;border-radius:5px;padding:5px 7px;color:#66738a;font-size:9px;font-weight:600;cursor:pointer;white-space:nowrap}
+.prompt-row-actions button:hover{border-color:#aaa5f7;color:#655ee0;background:#fafaff}
+.prompt-row-actions button[data-prompt-action="delete"],.prompt-row-actions button[data-task-action="remove"]{color:#b16c70}
+.prompt-queue-panel{margin-top:15px}
+.prompt-queue-panel .table-wrap{margin-top:8px}
+.prompt-queue-panel td:first-child{min-width:260px;max-width:520px;white-space:normal;line-height:1.6}
+.prompt-queue-panel td:first-child small{display:block;color:#929daf;font-size:9px;margin-top:3px}
+.queue-note{font-size:9px;line-height:1.7;color:#929daf;margin:12px 2px 0}
+.prompt-modal-fields{margin-top:10px}
+.prompt-modal-fields .modal-label{min-width:0}
+@media(max-width:620px){.prompt-row-actions{min-width:125px}.prompt-row-actions button{padding:5px 6px}.prompt-queue-panel td:first-child{min-width:210px}}
