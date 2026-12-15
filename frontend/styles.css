@@ -119,3 +119,14 @@ body{min-width:320px}
 .line-chart svg,.platform-trend-chart svg{transition:opacity .18s ease;}
 .platform-trend-legend span{white-space:nowrap;}
 @media(max-width:760px){.trend-range-select{min-width:82px}.panel-heading{flex-wrap:wrap}.legend{gap:9px}}
+
+
+/* Brand lockup: larger logo with a dedicated product name line */
+.brand{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px;padding:7px 12px 25px;margin:0 0 2px;min-height:112px;}
+.brand-logo{display:block;width:auto!important;height:43px!important;max-width:142px;max-height:43px;object-fit:contain;object-position:left center;}
+.brand-symbol{width:43px!important;height:43px!important;flex:0 0 43px;border-radius:12px;font-size:25px;}
+.brand-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1.2;}
+.brand-copy strong{font-size:17px!important;letter-spacing:-.45px;}
+.brand-copy small{font-size:7px!important;letter-spacing:1.35px;line-height:1.5;}
+@media(max-width:900px){.brand{min-height:108px;padding:6px 10px 22px}.brand-logo{height:42px!important;max-height:42px}.brand-copy strong{font-size:17px!important}}
+@media(max-width:360px){.brand-logo{max-width:126px}}
