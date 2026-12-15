@@ -44,6 +44,26 @@ The local SQLite database `geo_monitor.db` is created automatically.
 
 本地 SQLite 数据库 `geo_monitor.db` 会在首次运行时自动创建。
 
+## FastAPI backend (early foundation) / FastAPI 后端（初始版本）
+
+A separate FastAPI service now lives in `backend/`. It provides a local SQLite API foundation for health checks, project CRUD, and project-scoped prompt CRUD. It is deliberately separate from the existing Streamlit database; no data is migrated or overwritten.
+
+仓库新增独立的 FastAPI 服务，位于 `backend/`，目前实现健康检查、项目 CRUD 和项目问题库 CRUD，使用独立 SQLite 文件。它与现有 Streamlit 数据库隔离，不会自动迁移或覆盖原有数据。
+
+Run from the repository root:
+
+```bash
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+API docs: http://127.0.0.1:8000/docs  
+Health: http://127.0.0.1:8000/api/v1/health
+
+This is a local development foundation, not a hosted or production-ready multi-user API. Authentication, tenant isolation, tasks/runs/observations/reviews endpoints, and frontend CRUD migration remain future work. See [backend/README.md](backend/README.md).
+
+这是本地开发基础，不是已经上线的生产级多用户 API。身份认证、租户隔离、任务/执行记录/回答证据/审核接口，以及前端 CRUD 迁移仍待完成。详见 [backend/README.md](backend/README.md)。
+
 ## Frontend demo / 前端演示
 
 A standalone responsive interface is available in [`frontend/`](frontend/). Open `frontend/index.html` directly, or run a static server from that directory:
