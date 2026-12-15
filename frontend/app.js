@@ -319,6 +319,28 @@ function renderOverviewClient(id,d){
  renderPlatformTrend(id);
 }
 
+function renderCompetitorTable(id){
+ const d=clientProfiles[id];if(!d)return;
+ const body=document.getElementById("competitorTableBody");if(!body)return;
+ const query=(document.getElementById("competitorSearch")?.value||"").trim().toLowerCase();
+ const position=document.getElementById("competitorPositionFilter")?.value||"all";
+ const currentRate=Number(d.mention);
+ const entries=[{name:d.name,rate:currentRate,current:true},...d.competitors.map((name,i)=>({name,rate:Number(d.competitorRates[i]),current:false}))];
+ const visible=entries.filter(item=>{
+  const delta=item.rate-currentRate;
+  const matchesName=!query||item.name.toLowerCase().includes(query);
+  const matchesPosition=position==="all"||(position==="ahead"&&delta>0)||(position==="behind"&&delta<0);
+  return matchesName&&matchesPosition;
+ }).sort((a,b)=>b.rate-a.rate);
+ body.innerHTML=visible.map((item,index)=>{
+  const delta=item.rate-currentRate;
+  const deltaText=item.current?"—":(delta>0?"+":"")+delta.toFixed(1)+" 个百分点";
+  const status=item.current?"当前品牌":delta>0?"高于当前品牌":"低于当前品牌";
+  const statusClass=item.current?"status-neutral":delta>0?"status-warn":"status-good";
+  return '<tr><td>'+(index+1)+'</td><td><b>'+item.name+'</b>'+(item.current?'<small>当前项目</small>':'')+'</td><td><strong>'+item.rate.toFixed(1)+'%</strong></td><td>'+deltaText+'</td><td><span class="status '+statusClass+'">'+status+'</span></td></tr>';
+ }).join("");
+ if(!visible.length)body.innerHTML='<tr><td colspan="5" class="empty-state">没有符合条件的品牌</td></tr>';
+}
 function applyClientContext(id,notify=true){
  const d=clientProfiles[id]; if(!d)return;
  activeClient=id;
@@ -343,6 +365,7 @@ function applyClientContext(id,notify=true){
  });
  const sourceRows=document.querySelectorAll("#view-sources tbody tr");
  d.sourceNames.forEach((name,i)=>{if(!sourceRows[i])return;sourceRows[i].children[0].querySelector("b").textContent=name;sourceRows[i].children[2].textContent=d.sourceCounts[i];});
+ renderCompetitorTable(id);
  const competitorMention=document.querySelector("#view-competitors .metric-grid [data-metric='mention']");
  if(competitorMention)competitorMention.textContent=d.mention+"%";
  const monitorRows=document.querySelectorAll("#monitorTable tbody tr");
@@ -356,6 +379,8 @@ function applyClientContext(id,notify=true){
  restoreSettings();renderPrompts();
  if(notify)toast("已切换客户："+d.name+"。当前页面已加载该客户对应的演示样本。");
 }
+document.getElementById("competitorSearch")?.addEventListener("input",()=>renderCompetitorTable(activeClient));
+document.getElementById("competitorPositionFilter")?.addEventListener("change",()=>renderCompetitorTable(activeClient));
 const savedClient=readStored("rgs-geo-active-client","nova");
 applyClientContext(clientProfiles[savedClient]?savedClient:"nova",false);
 const savedView=readStored("rgs-geo-active-view","overview");
