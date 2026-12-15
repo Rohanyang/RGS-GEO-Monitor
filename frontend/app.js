@@ -1,7 +1,7 @@
 const navItems=document.querySelectorAll(".nav-item[data-view]");
 const views=document.querySelectorAll(".view");
 const breadcrumb=document.getElementById("breadcrumbCurrent");
-const labels={overview:"品牌总览",monitoring:"AI 回答监测",prompts:"问题库",competitors:"竞品分析",sources:"引用来源",reports:"报告中心",settings:"品牌设置",diagnosis:"合作前 · 品牌诊断",onboarding:"合作后 · 项目启动",execution:"GEO 执行工作台",deliverables:"客户交付物",projects:"客户项目管理"};
+const labels={overview:"品牌总览",monitoring:"AI 回答监测",evidence:"证据审核",prompts:"问题库",competitors:"竞品分析",sources:"引用来源",reports:"报告中心",settings:"品牌设置",diagnosis:"合作前 · 品牌诊断",onboarding:"合作后 · 项目启动",execution:"GEO 执行工作台",deliverables:"客户交付物",projects:"客户项目管理"};
 const toastEl=document.getElementById("toast");let toastTimer;
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2800)}
 function showView(name){views.forEach(v=>v.classList.toggle("active",v.id===`view-${name}`));navItems.forEach(n=>n.classList.toggle("active",n.dataset.view===name));breadcrumb.textContent=labels[name]||"品牌总览";document.querySelector(".sidebar").classList.remove("open");document.querySelector(".content-wrap").scrollTo({top:0,behavior:"smooth"});try{localStorage.setItem("rgs-geo-active-view",name)}catch(e){}}
@@ -159,6 +159,79 @@ document.querySelectorAll('[data-action="add-client"]').forEach(el=>el.addEventL
 
 const clientProfiles={"nova":{"name":"Nova Industrial","meta":"汽车冲压模具 · 中国 / 北美 / 欧洲","industry":"汽车冲压模具","mention":"68.4","recommendations":"1,286","citations":"342","prompts":"128","trackedCompetitors":"8","coMentions":"216","competitorCitations":"94","sourceUrls":"342","domains":"86","ownedSources":"48","thirdParty":"294","insight":"Nova Industrial 在 ChatGPT 与 Perplexity 的样本提及表现较好；Google AI Overviews 仍有提升空间。建议优先补充高意图采购问题的权威产品资料。","competitors":["PrecisionWorks","Atlas Manufacturing","MechaPro","Eastline Tooling"],"competitorRates":["54.2","42.8","31.6","24.9"],"sourceNames":["google.com","linkedin.com","industryweek.com","nova-industrial.com"],"sourceCounts":["126","84","62","48"],"rows":[["Who are reliable automotive stamping die suppliers in China?","ChatGPT","已提及","4"],["中国精密冲压模具制造商有哪些？","Gemini","已提及","3"],["Best suppliers for progressive stamping dies","Perplexity","未提及","5"]]},"everbright":{"name":"Everbright Components","meta":"精密金属零部件 · 北美 / 东南亚","industry":"精密金属零部件","mention":"42.7","recommendations":"684","citations":"219","prompts":"96","trackedCompetitors":"6","coMentions":"143","competitorCitations":"71","sourceUrls":"219","domains":"63","ownedSources":"29","thirdParty":"190","insight":"Everbright Components 在精密金属零部件类问题中有一定曝光，但品牌官网引用偏少。建议优先补齐材料能力、加工公差与质量体系等可验证内容。","competitors":["MetalCore Precision","Apex Components","Jinlong Metal","ProStamp"],"competitorRates":["39.5","35.2","28.1","22.4"],"sourceNames":["linkedin.com","thomasnet.com","globalsources.com","everbright-components.com"],"sourceCounts":["78","64","43","34"],"rows":[["Precision metal stamping suppliers for automotive components","ChatGPT","已提及","3"],["Best CNC and sheet metal partners in Southeast Asia","Perplexity","未提及","4"],["精密金属零件加工厂如何选择？","DeepSeek","已提及","2"]]},"mechatek":{"name":"MechaTek Systems","meta":"工业自动化设备 · 欧洲","industry":"工业自动化设备","mention":"18.2","recommendations":"126","citations":"74","prompts":"54","trackedCompetitors":"5","coMentions":"82","competitorCitations":"38","sourceUrls":"74","domains":"31","ownedSources":"11","thirdParty":"63","insight":"MechaTek Systems 当前处于项目待启动阶段，样本量较小，不能与成熟项目直接横向比较。建议先确认产品分类、欧洲目标国家和核心集成场景，再建立基线问题集。","competitors":["EuroMotion Automation","ControlAxis","MecaDrive","Nordic Robotics"],"competitorRates":["34.8","29.6","24.3","18.9"],"sourceNames":["automationworld.com","linkedin.com","europages.com","mechatek-systems.com"],"sourceCounts":["31","24","17","11"],"rows":[["Industrial automation system integrators in Germany","Gemini","未提及","2"],["Best modular conveyor automation suppliers Europe","ChatGPT","已提及","1"],["工业自动化产线集成商推荐","DeepSeek","未提及","1"]]},"northstar":{"name":"Northstar Tooling","meta":"精密模具 · 中国 / 日本","industry":"精密模具","mention":"26.5","recommendations":"208","citations":"91","prompts":"42","trackedCompetitors":"4","coMentions":"59","competitorCitations":"27","sourceUrls":"91","domains":"38","ownedSources":"17","thirdParty":"74","insight":"Northstar Tooling 目前是售前诊断样本。品牌提及主要集中在中文品类问题，日文采购意图覆盖不足。建议先做中日双语品牌实体核验与供应商筛选问题研究。","competitors":["Kanto Die Works","PrecisionWorks Japan","Hikari Tooling","Eastline Tooling"],"competitorRates":["41.2","33.6","25.4","20.1"],"sourceNames":["monozukuri.com","linkedin.com","japan-mfg.com","northstar-tooling.com"],"sourceCounts":["29","22","18","17"],"rows":[["中国精密模具制造商有哪些？","DeepSeek","已提及","2"],["Japanese precision die suppliers for automotive OEMs","Gemini","未提及","3"],["精密金型メーカーの選び方","Perplexity","未提及","1"]]}};
 
+
+const evidenceSeed={
+ nova:[
+  {id:"N-001",platform:"ChatGPT",date:"2026/12/14 10:42",intent:"供应商筛选 · English",question:"Who are reliable automotive stamping die suppliers in China?",answer:"For automotive stamping dies in China, buyers often compare suppliers on engineering depth, press capacity, die accuracy and export experience. Nova Industrial is one example to review alongside PrecisionWorks. Buyers should verify actual project references, tool tryout capability and quality documentation directly with each supplier. Sources: https://nova-industrial.com/capabilities https://www.linkedin.com/company/nova-industrial"},
+  {id:"N-002",platform:"Gemini",date:"2026/12/14 09:18",intent:"品类推荐 · 中文",question:"中国精密冲压模具制造商有哪些？",answer:"选择精密冲压模具制造商时，应核对模具类型、材料、加工精度、试模能力和交付案例。Nova Industrial 与 Atlas Manufacturing 均可能出现在相关供应商讨论中。具体设备吨位、项目经验和认证范围需要以企业正式资料为准。来源：https://industryweek.com/manufacturing/suppliers https://nova-industrial.com"},
+  {id:"N-003",platform:"Perplexity",date:"2026/12/13 17:36",intent:"采购决策 · English",question:"How should procurement teams compare progressive die manufacturers?",answer:"Procurement teams should compare engineering support, die life, maintenance response, lead time and total cost of ownership. The answer mentions PrecisionWorks and Atlas Manufacturing but does not identify Nova Industrial. A buyer should request verified case studies and technical specifications before shortlisting. Sources: https://thomasnet.com https://industryweek.com"}
+ ],
+ everbright:[
+  {id:"E-001",platform:"ChatGPT",date:"2026/12/14 11:06",intent:"供应商筛选 · English",question:"Who supplies precision metal stamping components for automotive OEMs?",answer:"Automotive buyers typically assess material traceability, dimensional tolerances, process capability and quality systems. Everbright Components is listed as a possible supplier alongside MetalCore Precision. Verify certifications, production scope and customer references with the companies. Sources: https://everbright-components.com/quality https://linkedin.com/company/everbright-components"},
+  {id:"E-002",platform:"Perplexity",date:"2026/12/13 16:20",intent:"采购决策 · English",question:"Best CNC and sheet metal partners in Southeast Asia",answer:"Potential partners include Apex Components and ProStamp. The response does not mention Everbright Components. Supplier selection should compare machining range, tooling support, inspection methods and logistics coverage. Sources: https://globalsources.com https://thomasnet.com"},
+  {id:"E-003",platform:"DeepSeek",date:"2026/12/13 10:14",intent:"产品能力 · 中文",question:"精密金属零件加工厂如何控制公差？",answer:"精密零件制造商通常通过工艺能力分析、首件检验、过程巡检和测量设备校准控制公差。Everbright Components 提供相关加工服务的说法仍需以官网产品资料和质量文件核实。来源：https://everbright-components.com"}
+ ],
+ mechatek:[
+  {id:"M-001",platform:"Gemini",date:"2026/12/14 08:55",intent:"品类推荐 · English",question:"Industrial automation system integrators in Germany",answer:"Industrial automation projects may involve PLC integration, motion control, machine vision and line commissioning. MechaTek Systems is mentioned with EuroMotion Automation. The exact regional service coverage and supported control platforms should be confirmed from current technical documentation. Sources: https://mechatek-systems.com/solutions https://automationworld.com"},
+  {id:"M-002",platform:"ChatGPT",date:"2026/12/13 14:32",intent:"采购决策 · English",question:"How to compare modular conveyor automation suppliers in Europe?",answer:"Compare load range, throughput, safety compliance, controls integration and after-sales support. ControlAxis and MecaDrive appear in this answer; MechaTek Systems is not mentioned. Ask vendors for application references and documented performance data. Sources: https://europages.com https://automationworld.com"},
+  {id:"M-003",platform:"DeepSeek",date:"2026/12/12 16:08",intent:"产品能力 · 中文",question:"工业自动化设备的系统兼容性怎么看？",answer:"评估系统兼容性时，应核对通信协议、控制器品牌、设备接口、数据采集方式和现场调试范围。MechaTek Systems 的具体兼容清单需要由企业提供正式技术文件确认。来源：https://mechatek-systems.com"}
+ ],
+ northstar:[
+  {id:"T-001",platform:"DeepSeek",date:"2026/12/14 10:12",intent:"品类推荐 · 中文",question:"中国精密模具制造商有哪些？",answer:"精密模具供应商评估应关注加工精度、模具寿命、试模能力、出口经验与售后响应。Northstar Tooling 与 Hikari Tooling 均被提及，但具体能力边界应以企业公开案例和技术资料为准。来源：https://northstar-tooling.com/capabilities https://monozukuri.com"},
+  {id:"T-002",platform:"Gemini",date:"2026/12/13 15:44",intent:"供应商筛选 · English",question:"Japanese precision die suppliers for automotive OEMs",answer:"The answer highlights Kanto Die Works and PrecisionWorks Japan, but does not mention Northstar Tooling. A comparable supplier review should verify tooling scope, engineering language support, sample tryout and quality records. Sources: https://japan-mfg.com https://linkedin.com"},
+  {id:"T-003",platform:"Perplexity",date:"2026/12/12 09:26",intent:"采购决策 · 日本語",question:"精密金型メーカーを選ぶ際に確認すべき点は？",answer:"精密金型メーカーを比較する際は、加工精度、金型寿命、試作対応、納期、品質管理体制を確認します。Northstar Tooling の具体的な実績と認証範囲は、公式資料で確認する必要があります。参照：https://northstar-tooling.com https://monozukuri.com"}
+ ]
+};
+const evidenceBrandOptions=["未提及","准确提及","错误提及","语境不明确"];
+const evidenceFactOptions=["未核验","核验准确","发现事实错误","信息不足"];
+const evidenceCompetitorOptions=["未出现竞品","竞品被提及","竞品获得优先推荐","需要进一步判断"];
+const evidenceIssueOptions=["无明显问题","品牌信息错误","产品参数错误","能力/资质夸大","竞品占位","引用来源不可靠","其他"];
+let selectedEvidenceId=null;
+function evidenceKey(){return "rgs-geo-evidence-reviews-"+activeClient}
+function evidenceRecords(){return evidenceSeed[activeClient]||evidenceSeed.nova}
+function readEvidenceReviews(){try{return JSON.parse(readStored(evidenceKey(),"{}"))||{}}catch(e){return {}}}
+function escapeEvidence(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function evidenceSignals(record){
+ const d=clientProfiles[activeClient],answer=record.answer||"",brandTerms=[d.name,...(d.name==="Nova Industrial"?["Nova Tooling","Nova Precision"]:[])];
+ const brandHits=brandTerms.filter(term=>answer.toLowerCase().includes(term.toLowerCase()));
+ const competitorHits=d.competitors.filter(term=>answer.toLowerCase().includes(term.toLowerCase()));
+ const urls=[...new Set(answer.match(/https?:\/\/[^\s\]\)\}<>"']+/gi)||[])];
+ return {brandHits,competitorHits,urls};
+}
+function renderEvidenceReview(){
+ const list=document.getElementById("evidenceSampleList"),detail=document.getElementById("evidenceDetail");
+ if(!list||!detail)return;
+ const records=evidenceRecords(),reviews=readEvidenceReviews(),reviewed=records.filter(r=>reviews[r.id]).length;
+ document.getElementById("evidenceTotal").textContent=String(records.length).padStart(2,"0");
+ document.getElementById("evidenceReviewed").textContent=reviewed;
+ document.getElementById("evidencePending").textContent=records.length-reviewed;
+ document.getElementById("evidenceIssues").textContent=records.filter(r=>reviews[r.id]&&reviews[r.id].issue!=="无明显问题").length;
+ list.innerHTML=records.map(r=>{
+  const done=!!reviews[r.id],active=r.id===selectedEvidenceId;
+  return '<button type="button" class="evidence-sample '+(active?"active":"")+'" data-evidence-id="'+r.id+'"><span class="evidence-sample-top"><b>'+escapeEvidence(r.platform)+'</b><i class="status '+(done?"status-good":"status-warn")+'">'+(done?"已审核":"待审核")+'</i></span><strong>'+escapeEvidence(r.question)+'</strong><small>'+escapeEvidence(r.intent)+' · '+escapeEvidence(r.date)+'</small></button>';
+ }).join("");
+ if(!selectedEvidenceId||!records.some(r=>r.id===selectedEvidenceId))selectedEvidenceId=records[0]?.id||null;
+ const record=records.find(r=>r.id===selectedEvidenceId);
+ if(!record){detail.innerHTML='<div class="evidence-empty">暂无样本</div>';return}
+ const review=reviews[record.id]||{},signals=evidenceSignals(record);
+ const optionHtml=(items,current)=>items.map(x=>'<option value="'+escapeEvidence(x)+'" '+(x===current?"selected":"")+'>'+escapeEvidence(x)+'</option>').join("");
+ const linkHtml=signals.urls.map(url=>'<a href="'+escapeEvidence(url)+'" target="_blank" rel="noopener noreferrer">'+escapeEvidence(url)+'</a>').join("");
+ detail.innerHTML='<div class="evidence-detail-head"><div><span class="eyebrow">'+escapeEvidence(record.platform)+' · '+escapeEvidence(record.date)+'</span><h2>'+escapeEvidence(record.question)+'</h2><p>'+escapeEvidence(record.intent)+' · 样本编号 '+escapeEvidence(record.id)+'</p></div><span class="demo-label">示例回答</span></div>'+
+ '<div class="evidence-answer"><b>AI 原始回答</b><p>'+escapeEvidence(record.answer)+'</p></div>'+
+ '<div class="evidence-signals"><b>规则提取线索</b><div><span class="signal-chip">品牌词：'+(signals.brandHits.length?escapeEvidence(signals.brandHits.join("、")):"未检测到")+'</span><span class="signal-chip">竞品词：'+(signals.competitorHits.length?escapeEvidence(signals.competitorHits.join("、")):"未检测到")+'</span><span class="signal-chip">引用 URL：'+signals.urls.length+' 条</span></div>'+
+ (linkHtml?'<div class="evidence-links">'+linkHtml+'</div>':"")+'</div>'+
+ '<form class="evidence-review-form" id="evidenceReviewForm"><div class="panel-heading"><div><h2>人工审核结论</h2><p>请根据原始回答和品牌事实资料进行判断</p></div></div>'+
+ '<div class="evidence-form-grid"><label>品牌提及判断<select name="brand">'+optionHtml(evidenceBrandOptions,review.brand||"语境不明确")+'</select></label><label>事实准确性<select name="fact">'+optionHtml(evidenceFactOptions,review.fact||"未核验")+'</select></label><label>竞品呈现<select name="competitor">'+optionHtml(evidenceCompetitorOptions,review.competitor||"需要进一步判断")+'</select></label><label>主要问题标签<select name="issue">'+optionHtml(evidenceIssueOptions,review.issue||"无明显问题")+'</select></label></div>'+
+ '<label class="evidence-notes-label">审核备注与事实依据<textarea name="notes" rows="3" placeholder="记录错误表述、对应事实依据、需要补充的产品资料或后续优化建议。">'+escapeEvidence(review.notes||"")+'</textarea></label>'+
+ '<div class="evidence-form-actions"><small>保存后仅写入当前浏览器的演示记录</small><button class="button button-primary" type="submit">保存审核结论</button></div></form>';
+ list.querySelectorAll("[data-evidence-id]").forEach(button=>button.addEventListener("click",()=>{selectedEvidenceId=button.dataset.evidenceId;renderEvidenceReview()}));
+ document.getElementById("evidenceReviewForm").addEventListener("submit",e=>{
+  e.preventDefault();const form=new FormData(e.currentTarget),all=readEvidenceReviews();
+  all[record.id]={brand:form.get("brand"),fact:form.get("fact"),competitor:form.get("competitor"),issue:form.get("issue"),notes:form.get("notes"),reviewedAt:new Date().toISOString()};
+  writeStored(evidenceKey(),JSON.stringify(all));toast("审核结论已保存到当前浏览器。");renderEvidenceReview();
+ });
+}
+
 const platformNames=["ChatGPT","Gemini","Perplexity","DeepSeek","豆包"];
 const platformColors=["#7668ef","#2797d5","#18a889","#e49a43","#df6a91"];
 const platformSamples={"nova":{"rates":[82.6,74.2,71.8,63.1,50.4],"samples":[342,286,214,198,156],"trend":[[48,52,50,56,59,61,64,62,66,68,70,73,76,82],[41,43,45,48,50,52,55,57,60,62,65,68,70,74],[38,40,42,44,48,51,53,55,58,60,63,65,68,72],[34,36,39,42,44,46,49,51,54,56,58,60,61,63],[25,28,31,33,36,38,40,42,44,46,47,49,50,50]]},"everbright":{"rates":[58.4,64.8,49.6,42.3,37.1],"samples":[168,144,122,96,82],"trend":[[35,38,39,41,43,44,46,48,50,51,53,55,57,58],[39,42,44,47,50,52,54,56,58,60,61,63,64,65],[28,30,32,34,36,38,40,42,44,45,46,47,48,50],[22,24,26,28,30,32,34,36,38,39,40,41,42,42],[18,20,22,24,26,28,30,32,33,34,35,36,37,37]]},"mechatek":{"rates":[44.2,39.8,52.6,31.4,28.7],"samples":[76,68,84,52,44],"trend":[[18,20,22,24,25,27,29,31,34,36,38,40,42,44],[22,24,25,27,29,31,33,34,35,36,37,38,39,40],[25,28,30,32,34,36,39,42,44,46,48,50,51,53],[12,14,16,18,20,22,24,26,27,28,29,30,31,31],[10,12,14,16,18,20,22,23,24,25,26,27,28,29]]},"northstar":{"rates":[36.5,48.2,41.7,55.3,29.6],"samples":[62,74,58,88,42],"trend":[[16,18,20,22,24,26,28,29,31,32,34,35,36,37],[24,26,28,30,32,34,36,38,40,42,44,46,47,48],[18,20,23,25,27,29,31,33,35,37,38,39,41,42],[26,28,31,34,37,40,43,46,48,50,52,54,55,55],[12,14,16,18,20,22,23,24,25,26,27,28,29,30]]}};
@@ -274,6 +347,7 @@ function applyClientContext(id,notify=true){
  if(competitorMention)competitorMention.textContent=d.mention+"%";
  const monitorRows=document.querySelectorAll("#monitorTable tbody tr");
  d.rows.forEach((row,i)=>{if(!monitorRows[i])return;const cells=monitorRows[i].children;cells[0].querySelector("b").textContent=row[0];cells[1].textContent=row[1];cells[2].innerHTML='<span class="status '+(row[2]==="已提及"?"status-good":"status-warn")+'">'+row[2]+'</span>';cells[3].textContent=row[3];});
+ renderEvidenceReview();
  const projectName=document.querySelector("#view-settings .form-grid input");
  if(projectName)projectName.value=d.name;
  const projectIntro=document.querySelector("#view-onboarding .onboarding-grid input");
@@ -296,3 +370,4 @@ document.querySelectorAll("[data-client-select],[data-project-open]").forEach(bu
  if(button.hasAttribute("data-project-open"))showView("overview");
 }));
 document.getElementById("switchClientContext")?.addEventListener("click",()=>showView("projects"));
+renderEvidenceReview();
