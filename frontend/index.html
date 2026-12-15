@@ -138,6 +138,11 @@
                 </svg>
                 <div class="x-labels"><span>11/15</span><span>11/20</span><span>11/25</span><span>11/30</span><span>12/05</span><span>12/10</span><span>12/14</span></div>
               </div>
+              <div class="platform-trend-block">
+                <div class="platform-trend-heading"><div><b>各 AI 平台曝光趋势</b><small>平台品牌提及率 · 同一时间轴对比</small></div><span class="trend-note">演示样本</span></div>
+                <div class="platform-trend-legend" id="platformTrendLegend"></div>
+                <div class="platform-trend-chart" id="platformTrendChart" role="img" aria-label="不同 AI 平台品牌提及率趋势对比图"></div>
+              </div>
             </section>
 
             <section class="panel platform-panel">
@@ -179,7 +184,7 @@
 
           <section class="panel recent-panel">
             <div class="panel-heading"><div><h2>最近监测记录</h2><p>最近采集的 AI 回答与品牌识别结果</p></div><button class="text-action" data-view-link="monitoring">查看全部记录 ↗</button></div>
-            <div class="table-wrap"><table><thead><tr><th>监测问题</th><th>AI 平台</th><th>品牌表现</th><th>引用来源</th><th>采样时间</th></tr></thead><tbody>
+            <div class="table-wrap"><table><thead><tr><th>监测问题</th><th>AI 平台</th><th>品牌表现</th><th>引用来源</th><th>采样时间</th></tr></thead><tbody id="overviewRecentRows">
               <tr><td><b>Who are reliable automotive stamping die suppliers in China?</b><small>供应商推荐 · English</small></td><td><span class="table-platform"><i class="mini-dot chat"></i> ChatGPT</span></td><td><span class="status status-good">已提及</span></td><td>4 个来源</td><td>12/14 10:42</td></tr>
               <tr><td><b>中国精密冲压模具制造商有哪些？</b><small>品类推荐 · 中文</small></td><td><span class="table-platform"><i class="mini-dot gem"></i> Gemini</span></td><td><span class="status status-good">已提及</span></td><td>3 个来源</td><td>12/14 09:18</td></tr>
               <tr><td><b>Best suppliers for progressive stamping dies</b><small>采购决策 · English</small></td><td><span class="table-platform"><i class="mini-dot perp"></i> Perplexity</span></td><td><span class="status status-warn">未提及</span></td><td>5 个来源</td><td>12/13 17:36</td></tr>
