@@ -23,6 +23,13 @@ class DatabaseTests(unittest.TestCase):
         db.create_prompt(project_id, "Who makes precision dies?", "供应商筛选", "English", "高")
         prompts = db.list_prompts(project_id)
         self.assertEqual(len(prompts), 1)
+        prompt_id = prompts[0]["id"]
+        db.update_prompt(prompt_id, {"category": "采购决策", "priority": "高", "active": 0})
+        updated_prompt = db.list_prompts(project_id)[0]
+        self.assertEqual(updated_prompt["category"], "采购决策")
+        self.assertEqual(updated_prompt["priority"], "高")
+        self.assertEqual(updated_prompt["active"], 0)
+        self.assertEqual(db.list_prompts(project_id, active_only=True), [])
 
         db.create_observation({
             "project_id": project_id,
